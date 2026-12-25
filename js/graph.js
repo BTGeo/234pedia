@@ -54,7 +54,7 @@
     return y(a) + ' to ' + y(b);
   };
 
-  const RANK = { head: 0, colgov: 0, vice: 1, premier: 1, regov: 1, gov: 2, senpres: 2, speaker: 2, colreg: 3, depsen: 3, depspk: 3, min: 4, sen: 5, depgov: 5, minst: 6 };
+  const RANK = { head: 0, colgov: 0, vice: 1, premier: 1, regov: 1, gov: 2, senpres: 2, speaker: 2, colreg: 3, depsen: 3, depspk: 3, min: 4, cds: 4, army: 4, navy: 4, air: 4, police: 4, sen: 5, depgov: 5, minst: 6 };
   const spans = list => N.list(list.filter(t => t.a || t.b).map(t => N.span(t.a, t.b).replace(/^in /, '')));
   /** what a person did there, in a few words: the highest post with its years */
   function posts(list) {
@@ -104,6 +104,7 @@
       p.t.forEach(function (t) {
         (t.g || led(t)).forEach(g => put('gov-' + g, t));
         if (t.s) put('st-' + t.s, t);
+        if (N.isChief(t)) put({ cds: 'armed-forces', army: 'nigerian-army', navy: 'nigerian-navy', air: 'nigerian-air-force', police: 'police' }[t.o], t);
         if (/^(sen|senpres|speaker|depsen|depspk)$/.test(t.o)) put('national-assembly', t);
         String(t.y || '').replace(/ from [A-Z][a-z]+ \d+/g, '').split(/, (?:later )?/).forEach(y => put(party[y], t));
       });

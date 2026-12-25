@@ -71,7 +71,8 @@
     head: 'Heads of state and government', colgov: 'British governors', vice: 'Vice presidents and deputies', premier: 'Premiers',
     regov: 'Regional governors', colreg: 'British regional heads', senpres: 'Presidents of the Senate', speaker: 'Speakers of the House',
     depsen: 'Deputy Presidents of the Senate', depspk: 'Deputy Speakers', gov: 'State governors', depgov: 'Deputy governors',
-    min: 'Ministers', minst: 'Ministers of state', sen: 'Senators'
+    min: 'Ministers', minst: 'Ministers of state', sen: 'Senators',
+    cds: 'Chiefs of defence', army: 'Heads of the army', navy: 'Heads of the navy', air: 'Heads of the air force', police: 'Heads of the police'
   };
   N.partyNames = {
     PDP: 'Peoples Democratic Party', APC: 'All Progressives Congress', SDP: 'Social Democratic Party', NRC: 'National Republican Convention',
@@ -83,6 +84,9 @@
     KNDP: 'Kamerun National Democratic Party', UPP: 'United Peoples Party', ADC: 'African Democratic Congress', YPP: 'Young Progressives Party',
     DPP: 'Democratic Peoples Party', ADP: 'Action Democratic Party', APM: 'Allied Peoples Movement', Accord: 'Accord'
   };
+  /** the chiefs of the forces and the police: kind of term, address of the page, name */
+  N.chiefs = [['cds', 'defence-chiefs', 'Chiefs of Defence Staff'], ['army', 'army-chiefs', 'Heads of the army'], ['navy', 'navy-chiefs', 'Heads of the navy'], ['air', 'air-chiefs', 'Heads of the air force'], ['police', 'police-chiefs', 'Heads of the police']];
+  N.isChief = t => /^(cds|army|navy|air|police)$/.test(t.o);
   /** the post a term belongs to; terms in the same post follow one another */
   N.post = function (t) {
     switch (t.o) {
@@ -96,7 +100,7 @@
   N.officePage = function (t) {
     if (t.o === 'min' || t.o === 'minst') return 'o-' + N.slug(t.m);
     if (t.o === 'head' || t.o === 'colgov') return 'o-leaders';
-    return { vice: 'o-vice', senpres: 'o-senate-president', speaker: 'o-speaker', depsen: 'o-deputy-senate-president', depspk: 'o-deputy-speaker' }[t.o] || (t.s ? 's-' + t.s : '');
+    return { vice: 'o-vice', senpres: 'o-senate-president', speaker: 'o-speaker', depsen: 'o-deputy-senate-president', depspk: 'o-deputy-speaker', cds: 'o-defence-chiefs', army: 'o-army-chiefs', navy: 'o-navy-chiefs', air: 'o-air-chiefs', police: 'o-police-chiefs' }[t.o] || (t.s ? 's-' + t.s : '');
   };
 
   /* ---------- loading ---------- */
@@ -174,6 +178,7 @@
       else if (t.o === 'speaker') add('speaker', 'Speakers of the House of Representatives', t);
       else if (t.o === 'depsen') add('deputy-senate-president', 'Deputy Presidents of the Senate', t);
       else if (t.o === 'depspk') add('deputy-speaker', 'Deputy Speakers of the House of Representatives', t);
+      else if (N.isChief(t)) { const c = N.chiefs.find(x => x[0] === t.o); add(c[1], c[2], t); }
     });
     Object.values(N.offices).forEach(o => o.t.sort((x, y) => (x.A || x.B || 9999) - (y.A || y.B || 9999)));
   }
@@ -205,9 +210,9 @@
 
   /** the one line under a person's name: the highest office and its years */
   N.headline = function (p) {
-    const order = { head: 0, colgov: 1, vice: 2, premier: 3, regov: 4, senpres: 5, speaker: 5, gov: 6, depsen: 7, depspk: 7, colreg: 8, min: 9, sen: 10, depgov: 11, minst: 12 };
-    /* of two equal offices take the full one before the acting one, then the one held longer */
-    const rank = t => order[t.o] + (/^(Chairman|Acting|Governor-General)/.test(t.l) && t.o !== 'colgov' ? 0.5 : 0);
+    const order = { cds: 8.4, army: 8.5, navy: 8.5, air: 8.5, police: 8.5, head: 0, colgov: 1, vice: 2, premier: 3, regov: 4, senpres: 5, speaker: 5, gov: 6, depsen: 7, depspk: 7, colreg: 8, min: 9, sen: 10, depgov: 11, minst: 12 };
+    /* of two equal offices take the full one before the acting one, then the one held longer; a chief who has moved on to another office is named by the office of today */
+    const rank = t => order[t.o] + (/^(Chairman|Acting|Governor-General)/.test(t.l) && t.o !== 'colgov' ? 0.5 : 0) + (N.isChief(t) && p.now && t.b !== 'now' ? 1.4 : 0);
     const time = t => p.t.reduce((n, x) => n + (x.l === t.l && x.A && x.B ? x.B - x.A : 0), 0);
     const best = p.t.slice().sort((x, y) => rank(x) - rank(y) || time(y) - time(x))[0];
     const same = p.t.filter(t => t.o === best.o && t.l === best.l);

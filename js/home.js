@@ -22,7 +22,7 @@
   const SOLDIERS = [['1966-01-16', '1979-10-01'], ['1983-12-31', '1993-08-26'], ['1993-11-17', '1999-05-29']];
 
   /* ---------- this day of the year ---------- */
-  const MASS = { gov: 'governor', depgov: 'deputy governor', sen: 'senator', min: 'minister', minst: 'minister' };
+  const MASS = { gov: 'governor', depgov: 'deputy governor', sen: 'senator', min: 'minister', minst: 'minister', cds: 'service chief', army: 'service chief', navy: 'service chief', air: 'service chief' };
   const sort = t => (t.o === 'gov' && t.y === 'Military' ? (/Administrator/.test(t.l) ? 'military administrator' : 'military governor') : MASS[t.o]);
   const labels = list => [...new Set(list.map(t => t.l))];
   /** "Deputy Governor to Governor of Oyo State": the first office drops the words that both end with */
@@ -77,7 +77,7 @@
       /* a President who also keeps a ministry is not one of the crowd */
       const chief = p => p.t.some(t => t.o === 'head' && t.A <= day + 0.003 && t.B >= day - 0.003);
       const crowd = list => { const all = list.filter(l => !chief(l.x.p) && l.main.every(t => sort(t))); return all.length > 3 ? all : []; };
-      const count = list => { const n = {}; list.forEach(l => { const k = sort(l.main[0]); n[k] = (n[k] || 0) + 1; }); return ['governor', 'deputy governor', 'military governor', 'military administrator', 'senator', 'minister'].filter(k => n[k]).map(k => (n[k] === 1 ? 'one ' + k : (n[k] < 10 ? N.word(n[k]) : n[k]) + ' ' + k + 's')); };
+      const count = list => { const n = {}; list.forEach(l => { const k = sort(l.main[0]); n[k] = (n[k] || 0) + 1; }); return ['governor', 'deputy governor', 'military governor', 'military administrator', 'senator', 'minister', 'service chief'].filter(k => n[k]).map(k => (n[k] === 1 ? 'one ' + k : (n[k] < 10 ? N.word(n[k]) : n[k]) + ' ' + k + 's')); };
       const share = function (list, more, does) {
         const top = list.slice(0, 3), text = N.list(count(list));
         put(top[0].x.p.r + more, top.map(l => l.x.p.i), text[0].toUpperCase() + text.slice(1) + ' ' + does + ', among them ' + N.list(top.map(l => link(l.x.p))));
@@ -114,7 +114,7 @@
   <div class="fringe"><canvas aria-hidden="true"></canvas></div>
   <div class="patch">
     <h1>+234pedia</h1>
-    <p>${kids ? 'An encyclopedia about the people who have led Nigeria. Who would you like to read about?' : 'An encyclopedia of the ' + all + ' people who have governed Nigeria since 1914.'}</p>
+    <p>${kids ? 'An encyclopedia about the people who have led Nigeria. Who would you like to read about?' : 'An encyclopedia of the ' + all + ' people who have governed Nigeria since 1914 or led its army and police.'}</p>
     <form class="big-find" role="search" autocomplete="off">
       <label class="vh" for="q2">Search the encyclopedia</label>
       <input id="q2" type="search" placeholder="Name or state" role="combobox" aria-expanded="false" aria-controls="hits2" aria-autocomplete="list">
@@ -163,7 +163,8 @@
   <p>${kids ? 'Nigeria began with two big halves. Today it has 36 states. Press a map, then move the slider yourself.' : 'Two halves in 1914, three regions in 1954, twelve states in 1967, thirty-six since 1996. Open a map and move the slider through the years.'}</p>
   ${N.stops(y => '<a href="#states-' + y + '">', '</a>')}
 </div></section>
-<section class="sec"><div class="wrap">
+<section class="sec nat-band"><div class="wrap">${N.nationBand(kids)}</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">
   <h2>Nine more ways in</h2>
   <ul class="doors">${DOORS.map(([id]) => { const n = N.nav.find(x => x[0] === id); return '<li><a href="#' + id + '"><canvas data-door="' + id + '" aria-hidden="true"></canvas><b>' + n[1] + '</b><span>' + n[2] + '</span></a></li>'; }).join('')}</ul>
 </div></section>
@@ -171,7 +172,7 @@
   <h2>Eight periods</h2>
   ${N.key(R, kids, kids ? 'Each piece of cloth is one leader. A long piece means many years.' : 'Each piece of cloth is one leader, as long as the time in power.')}
   <ol class="eras">${N.world.eras.map(e => '<li><a href="#e-' + e.i + '"><span class="num">' + N.year(e.a) + ' to ' + (e.b === 'now' ? 'today' : N.year(e.b)) + '</span><b>' + esc(e.t) + '</b><span class="strip"><canvas data-era="' + e.i + '" aria-hidden="true"></canvas></span></a></li>').join('')}</ol>
-  <p class="soft" style="margin-top:26px">This first edition is about government. Geography, society, the economy, the arts, science, sport and languages can follow in the same shape.</p>
+  <p class="soft" style="margin-top:26px">This first edition is about government. The peoples and their languages came next. Geography, the economy, the arts, science and sport can follow in the same shape.</p>
 </div></section>`;
 
     const $ = s => N.$(s, el);

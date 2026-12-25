@@ -80,7 +80,7 @@
   </div>
   <aside class="side">
     <section><h2>Facts</h2><dl class="facts">${facts.map(f => '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>').join('')}</dl></section>
-    ${kids ? '' : '<section class="sure"><b>' + sure.label + '</b><p>' + esc(sure.line) + '</p>' + sure.notes.map(n => '<p>' + esc(n) + '</p>').join('') + (p.w ? '' : '<p>No Wikipedia page was found for this person, so the life facts are missing.</p>') + '</section>'}
+    ${kids ? '' : '<section class="sure"><b>' + sure.label + '</b><p>' + esc(sure.line) + '</p>' + sure.notes.map(n => '<p>' + esc(n) + '</p>').join('') + (p.w ? '' : '<p>No Wikipedia page was found for this person, ' + (p.b || p.bp ? 'so the life facts come from the other sources named here.' : 'so the life facts are missing.') + '</p>') + '</section>'}
     ${states.length ? '<section><h2>On the map</h2><div class="map mini"></div></section>' : ''}
     ${kids ? '' : '<section><h2>About this office</h2><p>' + esc(N.explain(h.t)) + '</p></section>'}
     ${p.ph ? '<section class="small soft photo-by"></section>' : ''}

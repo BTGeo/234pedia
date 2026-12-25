@@ -1,4 +1,4 @@
-/* Writes the articles. 117 people have a biography written by hand (data/stories.json).
+/* Writes the articles. 219 people have a biography written by hand (data/stories.json).
    For everyone else a short entry is put together here from the facts in the data, and it says so. */
 (function () {
   'use strict';
@@ -81,6 +81,11 @@
       case 'depgov': return kids ? 'A deputy governor helps the governor, and takes over if the governor has to leave.' : 'Elected together with the governor, and takes over if the governor dies or is removed.';
       case 'min': return kids ? 'Each minister looks after one part of the government.' : 'Heads a federal ministry and sits in the cabinet. From 1967 to 1979 ministers were called commissioners.';
       case 'minst': return kids ? 'A minister of state is a second minister who helps in a ministry.' : 'A second, junior minister in a ministry.';
+      case 'cds': return kids ? 'The Chief of Defence Staff is the top soldier. The army, the navy and the air force all listen to this officer.' : 'The highest officer of the armed forces, above the heads of the army, the navy and the air force. Named by the President. The post exists since 1980.';
+      case 'army': return kids ? 'This officer leads all the soldiers of the army.' : 'Commands the army, under the Chief of Defence Staff and the President. Until 1966 the title was General Officer Commanding.';
+      case 'navy': return kids ? 'This officer leads all the sailors and ships of the navy.' : 'Commands the navy, under the Chief of Defence Staff and the President.';
+      case 'air': return kids ? 'This officer leads all the pilots and planes of the air force.' : 'Commands the air force, under the Chief of Defence Staff and the President.';
+      case 'police': return kids ? 'The Inspector-General leads the police of Nigeria.' : 'Commands the federal police. Named by the President. Since a change of the constitution in December 2026 the states may have their own police too.';
       case 'sen': return kids ? "Senators help to make the country's laws." : 'Sits in the Senate, the upper house of the National Assembly. Today each state has three senators and Abuja has one.';
     }
     return '';
@@ -91,7 +96,7 @@
   /* officers who ran states were called governors at first, and administrators in the new states of 1991 and everywhere from 1993 to 1999 */
   const milTitle = t => (/Administrator/.test(t.l) ? 'military administrator' : 'military governor');
   const COUPS = [['1966-01-15', 'the army took over the country'], ['1983-12-31', 'the army removed the elected government'], ['1993-11-17', 'General Abacha dissolved the elected bodies']];
-  const cutShort = t => (t.b && t.b !== 'now' && !isMil(t) && t.o !== 'min' ? (COUPS.find(c => Math.abs(N.num(c[0]) - N.num(t.b)) < 0.05 && t.b.length >= 7) || [])[1] : null);
+  const cutShort = t => (t.b && t.b !== 'now' && !isMil(t) && !N.isChief(t) && t.o !== 'min' ? (COUPS.find(c => Math.abs(N.num(c[0]) - N.num(t.b)) < 0.05 && t.b.length >= 7) || [])[1] : null);
   const overlap = (x, y) => (x.A && x.B && y.A && y.B ? Math.min(x.B, y.B) - Math.max(x.A, y.A) : 0);
   N.overlap = overlap;
   const headAt = d => N.on(N.offices.leaders.t.filter(t => !/^(Governor-General|Acting Prime|Chairman)/.test(t.l) && !(t.p === 'nnamdi-azikiwe')), d)[0];
@@ -105,7 +110,7 @@
       if (t.o === 'gov' || t.o === 'depgov') (N.posts[(t.o === 'gov' ? 'depgov:' : 'gov:') + t.s] || []).forEach(x => overlap(t, x) > 0.03 && put(x, 30 + len(x)));
       if (t.o === 'sen') N.terms.forEach(x => x.o === 'sen' && x.s === t.s && x.j !== t.j && overlap(t, x) > 0.03 && put(x, 20 + len(x)));
       if (t.g) N.terms.forEach(x => x.g && x.g.some(g => t.g.includes(g)) && overlap(t, x) > 0.03 && put(x, (x.m === t.m ? 25 : 5) + len(x)));
-      if (t.o === 'min' || t.o === 'minst') { const h = headAt(Math.max(t.A || 0, (t.A + (t.B || t.A)) / 2)); if (h) put(h, 28); }
+      if (t.o === 'min' || t.o === 'minst' || N.isChief(t)) { const h = headAt(Math.max(t.A || 0, (t.A + (t.B || t.A)) / 2)); if (h) put(h, 28); }
       if (t.o === 'head' || t.o === 'vice') N.terms.forEach(x => (x.o === 'head' || x.o === 'vice') && x.o !== t.o && overlap(t, x) > 0.03 && put(x, 60 + len(x)));
       if (t.o === 'premier') N.terms.forEach(x => x.o === 'regov' && x.s === t.s && overlap(t, x) > 0.03 && put(x, 30 + len(x)));
     });
@@ -123,7 +128,7 @@
     return g;
   }
   const TIMES = ['', '', 'twice', 'three times', 'four times', 'five times'];
-  const ROLE = { sen: 'senator', gov: 'governor', depgov: 'deputy governor', min: 'minister', minst: 'minister', colreg: 'official', colgov: 'official', depsen: 'senator', depspk: 'Deputy Speaker', speaker: 'Speaker' };
+  const ROLE = { sen: 'senator', gov: 'governor', depgov: 'deputy governor', min: 'minister', minst: 'minister', colreg: 'official', colgov: 'official', depsen: 'senator', depspk: 'Deputy Speaker', speaker: 'Speaker', cds: 'officer', army: 'officer', navy: 'officer', air: 'officer', police: 'police chief' };
   function lead(p) {
     const g = groups(p), job = p.jb && p.jb.length ? ', ' + N.list(p.jb.slice(0, 2).map((j, i) => (i ? j : an(j)))) + ',' : '';
     const once = p.d ? ' was ' : ' served as ';
