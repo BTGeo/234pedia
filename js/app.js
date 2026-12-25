@@ -225,7 +225,7 @@
     const link = ([id, t, d], full) => '<a href="#' + id + '">' + t + (full ? '<small>' + d + '</small>' : '') + '</a>';
     $('.nav').innerHTML = NAV.map(x => link(x)).join('');
     $('#contents').innerHTML = '<div class="top"><h2>Contents</h2><button type="button" class="btn">Close</button></div><ul>' + [['home', 'Home', 'Start here']].concat(NAV, EXTRA).map(x => '<li>' + link(x, true) + '</li>').join('') + '</ul>';
-    $('.ftr').innerHTML = '<div class="wrap"><div><p>+234pedia is an original encyclopedia, made independently. It is not connected with any other encyclopedia or affiliated with the Government of Nigeria.</p><p>Facts come from public lists, mostly on Wikipedia, and each entry says how sure they are. <a href="#about">Read what is still in doubt.</a></p><p class="wrong-say"></p><p>Version 1.0, 25 December 2026.</p></div><ul>' + NAV.concat(EXTRA).map(x => '<li>' + link(x) + '</li>').join('') + '</ul></div>';
+    $('.ftr').innerHTML = '<div class="wrap"><div><p>+234pedia is an original encyclopedia, made independently. It is not connected with any other encyclopedia or affiliated with the Government of Nigeria.</p><p>Facts come from public lists, mostly on Wikipedia, and each entry says how sure they are. <a href="#about">Read what is still in doubt.</a></p><p class="wrong-say"></p><p>Version 1.1, 25 December 2026.</p></div><ul>' + NAV.concat(EXTRA).map(x => '<li>' + link(x) + '</li>').join('') + '</ul></div>';
     const c = $('.brand-cloth'); N.weaveLater(c, () => N.paint(c, [{ x: 0, w: 11, kind: 'B', name: 'mark1' }, { x: 11, w: 12, kind: 'C', name: 'mark2' }, { x: 23, w: 11, kind: 'M', name: 'mark3' }], 1));
     $('.menu').addEventListener('click', () => sheet($('#contents').hidden));
     $('#contents').addEventListener('click', e => { if (e.target.closest('button') || e.target.closest('a')) sheet(false); });
@@ -272,7 +272,7 @@
     const { way, ...rest } = kept || {};
     N.state = rest; N.way.start(render, way);
     window.claude?.hot?.snapshot(() => Object.assign({}, N.state, { way: N.way.pack() }));
-    Promise.all([N.load(), document.fonts ? document.fonts.load('800 40px Ojuju').catch(() => 0) : 0]).then(function () {
+    Promise.all([N.load(), document.fonts ? document.fonts.load('800 40px "Atkinson Hyperlegible Next"').catch(() => 0) : 0]).then(function () {
       frame(); level(store.level === 'kids' ? 'kids' : 'std'); render();
     }).catch(function (e) {
       console.error(e);

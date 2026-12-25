@@ -96,7 +96,7 @@
   const arc = (r, a, b) => 'M' + at(r, a) + 'A' + f1(r) + ' ' + f1(r) + ' 0 ' + (b - a > 180 ? 1 : 0) + ' 1 ' + at(r, b);
   const ring = (r1, r2, a, b) => arc(r2, a, b) + 'L' + at(r1, b) + 'A' + f1(r1) + ' ' + f1(r1) + ' 0 0 0 ' + at(r1, a) + 'Z';
   const pen = document.createElement('canvas').getContext('2d');
-  const wide = (text, size) => { pen.font = '400 ' + size + 'px Andika, "Segoe UI", sans-serif'; return pen.measureText(text).width; };
+  const wide = (text, size) => { pen.font = '400 ' + size + 'px "Atkinson Hyperlegible Next", "Segoe UI", sans-serif'; return pen.measureText(text).width; };
   /** a desk with the name and, behind it, the back of the chair */
   function seatShape(r, len, step, named) {
     const half = x => (r + x) * Math.tan(rad(step / 2)) - GAP / 2, back = named ? 7 : 0, desk = len - (back ? back + 2.5 : 0), q = named ? 3 : 2;

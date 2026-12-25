@@ -144,7 +144,7 @@
     const n = Math.round(w / th), m = Math.ceil(h / th), text = N.initials(p.n);
     const mask = maskOf(n, m, function (g) {
       const size = Math.min(m * 0.62, (n * 0.86) / (text.length * 0.62));
-      g.font = '800 ' + size + 'px Ojuju, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '800 ' + size + 'px "Atkinson Hyperlegible Next", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(text, n / 2, m * 0.53);
       const edge = Math.round(m * 0.1);
       for (let u = 0; u < n; u++) for (let v = 0; v < 6; v++) if (Math.abs(((u + 3) % 8) - 4) === v % 5) { g.fillRect(u, edge - 3 + v, 1, 1); g.fillRect(u, m - edge - 3 + v, 1, 1); }
@@ -165,8 +165,8 @@
     timeline: g => { g.fillRect(1, 14, 38, 2.4); for (const [x, up] of [[6, 1], [15, 0], [24, 1], [33, 0]]) { g.beginPath(); g.arc(x, 15, 3, 0, 7); g.fill(); g.fillRect(x - 1, up ? 4 : 15, 2, 11); g.fillRect(x - 3, up ? 3 : 25, 6, 2.4); } },
     day: g => { g.fillRect(9, 5, 22, 4.5); g.fillRect(13, 1.5, 2.6, 5); g.fillRect(24.4, 1.5, 2.6, 5); g.fillRect(9, 11, 2, 17); g.fillRect(29, 11, 2, 17); g.fillRect(9, 26.4, 22, 2); for (let i = 0; i < 6; i++) g.fillRect(13.4 + (i % 3) * 5, 13 + Math.floor(i / 3) * 6, 3.4, 3.8); },
     galaxy: g => { let a = 0; for (let i = 0; i < 60; i++) { a += 0.21; const r = 1 + i * 0.24; g.fillRect(20 + Math.cos(a) * r * 1.25 - 0.7, 15 + Math.sin(a) * r - 0.7, i % 5 ? 1.5 : 2.8, i % 5 ? 1.5 : 2.8); } },
-    quiz: g => { g.font = '800 31px Ojuju, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 20, 17); },
-    words: g => { g.font = '800 21px Ojuju, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('A a', 20, 17); }
+    quiz: g => { g.font = '800 31px "Atkinson Hyperlegible Next", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 20, 17); },
+    words: g => { g.font = '800 21px "Atkinson Hyperlegible Next", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('A a', 20, 17); }
   };
   N.door = function (canvas, id, kind, map) {
     const w = canvas.clientWidth, h = canvas.clientHeight, th = 2;

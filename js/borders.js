@@ -249,13 +249,13 @@
     if (opt.mark && opt.mark.length) out.push('<path class="ln-m0" d="' + B.shape(opt.mark) + '"/><path class="ln-m" d="' + B.shape(opt.mark) + '"/>');
     let text = '';
     if (opt.names) {
-      const big = S.p ? (k < 0.45 ? 16 : 19) : k < 0.45 ? 13 : 14, small = 13, face = S.p ? '700 ' + big + 'px Ojuju' : '600 ' + big + 'px Andika', put = [];
-      const provinces = S.p && k > 0.45 && !opt.fill ? Object.keys(S.pl).filter(p => S.p.some((x, i) => x === p && !abroad(S.u[i]))).map(p => fit(p, S.pl[p], k, small, '400 ' + small + 'px Andika')).filter(Boolean) : [];
+      const big = S.p ? (k < 0.45 ? 16 : 19) : k < 0.45 ? 13 : 14, small = 13, face = S.p ? '700 ' + big + 'px "Atkinson Hyperlegible Next"' : '600 ' + big + 'px "Atkinson Hyperlegible Next"', put = [];
+      const provinces = S.p && k > 0.45 && !opt.fill ? Object.keys(S.pl).filter(p => S.p.some((x, i) => x === p && !abroad(S.u[i]))).map(p => fit(p, S.pl[p], k, small, '400 ' + small + 'px "Atkinson Hyperlegible Next"')).filter(Boolean) : [];
       Object.keys(S.ul).filter(u => u !== 'cameroon').forEach(function (u) {
         const at = S.ul[u];
         if (u === 'lagos') { put.push(['sea', { t: ['Lagos'], x: at[0], y: at[1] + 21 / k, w: wide('Lagos', face) / k, h: 18 / k }]); return; }
-        if (u === 'kamerun') { put.push(['pn', { t: ['German', 'Kamerun'], x: at[0], y: at[1], w: wide('Kamerun', '400 13px Andika') / k, h: 29 / k }]); return; }
-        if (u === 'fct') { const w = wide('Abuja', '600 13px Andika') / k; if (w <= at[2] * 1.45) put.push(['cap', { t: ['Abuja'], x: at[0] - 3 / k, y: at[1] - 5 / k, w, h: 15 / k }]); return; }
+        if (u === 'kamerun') { put.push(['pn', { t: ['German', 'Kamerun'], x: at[0], y: at[1], w: wide('Kamerun', '400 13px "Atkinson Hyperlegible Next"') / k, h: 29 / k }]); return; }
+        if (u === 'fct') { const w = wide('Abuja', '600 13px "Atkinson Hyperlegible Next"') / k; if (w <= at[2] * 1.45) put.push(['cap', { t: ['Abuja'], x: at[0] - 3 / k, y: at[1] - 5 / k, w, h: 15 / k }]); return; }
         let b = fit(shortName(u, opt.day), at, k, big, face) || (S.p && SHORT[u] && fit(SHORT[u], at, k, big, face, put.map(x => x[1])));
         if (b && S.p && provinces.length && at[2] > 250) { const c = S.calm = S.calm || {}, q = u + k.toFixed(3); b = c[q] = c[q] || clear(B, S, u, b, provinces, shapes[u]); }
         const taken = put.map(x => x[1]), free = x => taken.every(o => !hits(o, x, 3 / k));
@@ -356,7 +356,7 @@
   }
   /** names are placed by their width, so they are placed again if their letters arrive after the map */
   function lettered(svg, again) {
-    const faces = ['700 19px Ojuju', '600 14px Andika', '400 13px Andika'];
+    const faces = ['700 19px "Atkinson Hyperlegible Next"', '600 14px "Atkinson Hyperlegible Next"', '400 13px "Atkinson Hyperlegible Next"'];
     if (document.fonts && !faces.every(x => document.fonts.check(x))) Promise.all(faces.map(x => document.fonts.load(x))).then(() => { if (svg.isConnected) { svg.drawn = ''; again(); } }, () => { /* the names stay where they are */ });
   }
 

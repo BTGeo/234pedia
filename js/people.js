@@ -75,7 +75,7 @@
     const o = N.offices[id];
     if (!o) return N.pages.lost(el, id);
     const a = ABOUT[id], kids = N.kids(), main = o.t.filter(t => t.o !== 'minst'), juniors = o.t.filter(t => t.o === 'minst'), missing = o.t.some(t => t.d === 'm' || !t.a);
-    el.innerHTML = '<div class="wrap page"><p class="crumb"><a href="#governments">Governments</a></p><h1>' + esc(a ? a[0] : /portfolio|Secretary/i.test(o.n) ? o.n : 'Ministry: ' + o.n) + '</h1><p style="max-width:66ch;margin-top:10px">' + esc(a ? a[kids ? 2 : 1] : N.ministry(o.n)) + (a ? '' : ' ' + N.commas(new Set(o.t.map(t => t.p)).size) + ' people in the list worked there as a minister.') + '</p><div class="reign"></div>' +
+    el.innerHTML = '<div class="wrap page"><p class="crumb"><a href="#governments">Governments</a></p><h1>' + esc(a ? a[0] : /portfolio|Secretary/i.test(o.n) ? o.n : 'Ministry: ' + o.n) + '</h1><p style="max-width:57ch;margin-top:10px">' + esc(a ? a[kids ? 2 : 1] : N.ministry(o.n)) + (a ? '' : ' ' + N.commas(new Set(o.t.map(t => t.p)).size) + ' people in the list worked there as a minister.') + '</p><div class="reign"></div>' +
       (main.length ? '<h2 style="margin:34px 0 10px">' + (a ? 'In order' : 'Ministers in order') + '</h2>' + N.termTable(main, ['Office', t => esc(t.l)]) : '') + (juniors.length ? '<h2 style="margin:34px 0 10px">Ministers of state</h2>' + N.termTable(juniors) : '') +
       (!kids && !a ? '<p class="soft" style="margin-top:20px">Ministries have often been joined, split and renamed. The list groups them under one plain name.' + (missing ? ' Some dates are missing.' : '') + '</p>' : '') + '</div>';
     N.reign(N.$('.reign', el), main);

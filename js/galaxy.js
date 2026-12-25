@@ -162,13 +162,13 @@
         boxes.push(b); g.lineWidth = 4; g.strokeStyle = 'rgba(6,23,15,.88)'; g.lineJoin = 'round'; g.strokeText(text, x, y); g.fillStyle = colour; g.fillText(text, x, y); return true;
       };
       g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-      const fs = Math.min(44, mid * 0.5); g.font = '800 ' + fs + 'px Ojuju, sans-serif'; g.fillStyle = '#10241a'; g.fillText('Nigeria', cx, cy + fs * 0.3); boxes.push([cx - mid, cy - mid, cx + mid, cy + mid]);
+      const fs = Math.min(44, mid * 0.5); g.font = '800 ' + fs + 'px "Atkinson Hyperlegible Next", sans-serif'; g.fillStyle = '#10241a'; g.fillText('Nigeria', cx, cy + fs * 0.3); boxes.push([cx - mid, cy - mid, cx + mid, cy + mid]);
       tags.push([cx - mid, cy - mid, cx + mid, cy + mid, 'star-nigeria']);
       const arms = []; /* the names of the arms are placed first, then moved apart where two would touch */
       N.cats.forEach(function (c, i) {
         if (only >= 0 && !themed && only !== i) return;
         const [ux, uy] = spin((ARM[i][0] + ARM[i][1]) / 2, 1), side = Math.abs(ux) < 0.42 ? 0 : Math.sign(ux);
-        g.font = '700 17px Ojuju, sans-serif'; const tw = wide ? g.measureText(c.n).width + 25 : 18, reach = wide ? 1.035 : 1.075;
+        g.font = '700 17px "Atkinson Hyperlegible Next", sans-serif'; const tw = wide ? g.measureText(c.n).width + 25 : 18, reach = wide ? 1.035 : 1.075;
         let x = cx + ux * k * wx * reach - (side < 0 ? tw : side ? 0 : tw / 2), y = cy + uy * k * reach + (uy > 0.7 ? 17 : uy < -0.7 ? -3 : 6);
         if (zoom < 1.02) { x = Math.max(edge, Math.min(W - tw - edge, x)); y = Math.max(18, Math.min(H - 8, y)); }
         arms.push({ c, i, x, y, tw });
@@ -179,13 +179,13 @@
         if (zoom < 1.02) { a.x = Math.max(edge, a.x); b.x = Math.min(W - b.tw - edge, b.x); }
       }
       arms.forEach(function ({ c, i, x, y, tw }) {
-        g.font = '700 17px Ojuju, sans-serif'; const b = [x - 5, y - 18, x + tw + 5, y + 8]; if (b[2] < 0 || b[0] > W || b[3] < 0 || b[1] > H) return;
+        g.font = '700 17px "Atkinson Hyperlegible Next", sans-serif'; const b = [x - 5, y - 18, x + tw + 5, y + 8]; if (b[2] < 0 || b[0] > W || b[3] < 0 || b[1] > H) return;
         boxes.push(b); tags.push([b[0], b[1] - 8, b[2], b[3] + 8, only === i ? 'galaxy' : 'galaxy-' + c.i]);
         if (wide) { g.fillStyle = 'rgba(6,23,15,.62)'; g.beginPath(); if (g.roundRect) g.roundRect(b[0] - 4, b[1], b[2] - b[0] + 8, b[3] - b[1], 13); else g.rect(b[0], b[1], b[2] - b[0], b[3] - b[1]); g.fill(); }
         g.save(); g.translate(x, y - 14); g.scale(0.75, 0.75); g.fillStyle = c.c; g.fill(sign(i), 'evenodd'); g.restore();
         if (wide) { g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(c.n, x + 25, y); g.textAlign = 'center'; }
       });
-      RING.slice(1, -1).forEach(function (r, i) { if (r * k < mid * 1.5) return; const [x, y] = spin(333.7, r); put(String(N.year(N.world.eras[i].a)), cx + x * k * wx, cy + y * k + 4, '13px Andika, sans-serif', '#b5d8c5'); });
+      RING.slice(1, -1).forEach(function (r, i) { if (r * k < mid * 1.5) return; const [x, y] = spin(333.7, r); put(String(N.year(N.world.eras[i].a)), cx + x * k * wx, cy + y * k + 4, '13px "Atkinson Hyperlegible Next", sans-serif', '#b5d8c5'); });
       const label = s => { const n = bare(s.n); return n.length > 30 ? n.slice(0, 28).trim() + '…' : n; };
       const most = Math.round((W * H) / (only < 0 ? 17000 : 11000)) + 12, floor = only >= 0 || zoom > 2.2 ? 0 : zoom > 1.4 ? 2 : wide ? 6 : 11;
       const list = focus ? focus.n.e.slice().sort((a, b) => N.weight(b, focus.n) - N.weight(a, focus.n)).map(e => S.by[N.other(e, focus.n).i]).filter(Boolean).slice(0, 40) : S.names;
@@ -290,7 +290,7 @@
     side(el, G, only);
     let eye = null; size(); if (memo.view) { [zoom, ox, oy] = memo.view; hold(); draw(); } else home(calm()); N.yearSlider.cloth(years);
     if ('ResizeObserver' in window) { eye = new ResizeObserver(() => { if (Math.abs(box.clientWidth - W) > 1 || Math.abs(box.clientHeight - H) > 1) { size(); home(true); N.yearSlider.cloth(years); } }); eye.observe(box); }
-    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 20px Ojuju'), document.fonts.load('14px Andika')]).then(() => { if (alive) ask(); }).catch(() => 0);
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('800 20px "Atkinson Hyperlegible Next"'), document.fonts.load('14px "Atkinson Hyperlegible Next"')]).then(() => { if (alive) ask(); }).catch(() => 0);
     return () => { memo.view = left || goal || [zoom, ox, oy]; alive = false; cancelAnimationFrame(fly); if (eye) eye.disconnect(); };
   }
 

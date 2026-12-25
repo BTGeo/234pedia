@@ -230,7 +230,7 @@
   /** places for the names beside their dots, so that no name covers another name or a dot. pts: [x, y, name, weight, no dot]; view: [x, y, width, height];
       k: pixels for one unit of the map. Gives the names with their places, and the numbers of those that found no room */
   function naming(pts, view, k, px) {
-    const font = '600 ' + px + 'px Andika', put = [], out = [], left = [], air = 2 / k, dots = pts.map(p => ({ x: p[0], y: p[1], w: p[4] ? 0 : 13 / k, h: p[4] ? 0 : 13 / k }));
+    const font = '600 ' + px + 'px "Atkinson Hyperlegible Next"', put = [], out = [], left = [], air = 2 / k, dots = pts.map(p => ({ x: p[0], y: p[1], w: p[4] ? 0 : 13 / k, h: p[4] ? 0 : 13 / k }));
     pts.map((p, i) => i).sort((a, b) => (pts[b][3] || 0) - (pts[a][3] || 0) || a - b).forEach(function (i) {
       const p = pts[i], w = wide(p[2], font) / k, h = px * 1.06 / k;
       let best = null;
