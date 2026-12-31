@@ -1,10 +1,10 @@
 # +234pedia
 
-An original encyclopedia of Nigeria, in a Standard and a Kids version: 2,371 people who governed since 1914 or led the army, the police and the courts, the history from 1914 to the Biafran war, 37 articles on the industries and sectors of the economy, 610 ethnic groups in a tree of their languages, a map of where each language is at home, a dictionary with everyday words in nine Nigerian languages, maps that change with the years, what critics and journalists said about each government, every coup and alleged plot since 1960, 121 corruption cases of politicians with how each one ended, a mind map of who and what holds power, and six virtual tours. It has its own search engine, which reads every page, forgives spelling mistakes and answers questions such as "Who was president in 1983?".
+An original encyclopedia of Nigeria, in a Standard and a Kids version: 2,371 people who governed since 1914 or led the army, the police and the courts, the history from 1914 to the Biafran war, 37 articles on the industries and sectors of the economy, 610 ethnic groups in a tree of their languages, a map of where each language is at home, a dictionary with everyday words in nine Nigerian languages, maps that change with the years, what critics and journalists said about each government, how Nigeria is governed by law and in practice, every coup and alleged plot since 1960, 121 corruption cases of politicians with how each one ended, a page for every year since 1914 with who ruled, what petrol cost and what was in the news, a mind map of who and what holds power, six virtual tours, a quiz and five games. It has its own search engine, which reads every page, forgives spelling mistakes and answers questions such as "Who was president in 1983?".
 
 **Open it: https://btgeo.github.io/234pedia/**
 
-Version 1.20, 31 December 2026.
+Version 1.26, 31 December 2026.
 
 +234pedia is an original encyclopedia, made independently. It is not connected with any other encyclopedia or affiliated with the Government of Nigeria.
 
