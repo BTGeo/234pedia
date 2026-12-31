@@ -1,4 +1,5 @@
-/* The ethnic groups of Nigeria: the tree of their languages, the list from A to Z, and a page for each of them. */
+/* The ethnic groups of Nigeria: the tree of their languages, the list from A to Z, and a page for each of them. The third view of the
+   same page, the map, stands in languages.js, with an address of its own. */
 (function () {
   'use strict';
   const N = window.Nigeriana, esc = N.esc;
@@ -15,9 +16,9 @@
       for (let i = p.t; i >= 0; i = d.t[i][0]) d.count[i]++;
     });
     d.way = p => { const o = []; for (let i = p.t; i > 0; i = d.t[i][0]) o.unshift(i); return o; };
+    const at = new Map(d.p.map(p => [p, N.plain(p.n)])), folk = new Map(); d.p.sort((a, b) => (at.get(a) < at.get(b) ? -1 : 1));
     /** everyone in a branch */
-    d.inside = i => d.p.filter(p => d.way(p).includes(i));
-    d.p.sort((a, b) => (N.plain(a.n) < N.plain(b.n) ? -1 : 1));
+    d.inside = function (i) { if (!folk.has(i)) folk.set(i, d.p.filter(function (p) { let k = p.t; while (k > 0 && k !== i) k = d.t[k][0]; return k === i; })); return folk.get(i); };
     return (N.nat = d);
   });
   const chip = p => '<li><a href="#n-' + p.i + '">' + esc(p.n) + '</a></li>';
@@ -44,7 +45,7 @@
     const thick = n => (narrow ? 2.5 : 1.5 + Math.sqrt(n) * 0.72).toFixed(1);
     const put = (n, x, y, extra) => '<li style="left:' + Math.round(x) + 'px;top:' + Math.round(y) + 'px' + (extra || '') + '" class="' + n.c + '">' + (n.p
       ? '<a href="#n-' + n.p.i + '"' + (n.p.i === now ? ' class="now"' : '') + '>' + esc(n.name) + (n.p.q ? '<b title="Exact branch not known"> ?</b>' : '') + '</a>'
-      : '<button type="button" data-b="' + n.id + '" aria-expanded="' + n.open + '"' + (n.full === n.name ? '' : ' title="' + esc(n.full) + '"') + ' aria-label="' + esc(n.full + ', ' + n.n + (n.n === 1 ? ' people' : ' peoples') + (n.up ? ', a branch of ' + n.up : '')) + '">' + esc(n.name) + ' <span>' + n.n + '</span></button>') + '</li>';
+      : '<button type="button" data-b="' + n.id + '" aria-expanded="' + n.open + '"' + (n.full === n.name ? '' : ' title="' + esc(n.full) + '"') + ' aria-label="' + esc(n.name + ' ' + n.n + (n.n === 1 ? ' people' : ' peoples') + (n.full === n.name ? '' : ', ' + n.full) + (n.up ? ', a branch of ' + n.up : '')) + '">' + esc(n.name) + ' <span>' + n.n + '</span></button>') + '</li>';
     const root = make(0); let y = 18, wide = 0;
     if (narrow) {
       /* on a narrow screen every name has a line of its own, and the branches run down the left side */
@@ -81,17 +82,19 @@
   const usual = () => new Set(N.nat.t.map((t, i) => i).filter(i => !i || N.nat.t[i][0] === 0 || N.nat.count[i] >= 430));
 
   /* ---------- the page of all of them ---------- */
+  /** the row of buttons that leads from one view to the other; the map has an address of its own, and what was asked goes along */
+  N.nationViews = on => '<div class="nat-view" role="group" aria-label="How to show them">' + [['tree', 'Language tree'], ['az', 'A to Z'], ['map', 'Map']].map(v => '<button type="button" class="btn" data-v="' + v[0] + '" aria-pressed="' + (v[0] === on) + '">' + v[1] + '</button>').join('') + '</div>';
   N.pages.peoples = function (el, arg) {
     const kids = N.kids(), memo = N.memo, again = memo.seen; let alive = true, leave = () => 0;
     el.innerHTML = '<div class="wrap page nat"><h1>Ethnic groups of Nigeria</h1><p class="nat-lead">' + (kids
-      ? 'Nigeria is home to hundreds of peoples. Many have a language of their own. This tree shows which languages belong together, like a family. Press a plus sign to open a branch.'
-      : 'This list names 610 peoples, also called tribes or ethnic groups, and shows how their languages are related. Open a branch to follow a language family down to its smallest groups, or read the names from A to Z.') + '</p><div class="nat-in"><p class="wait">Opening the tree.</p></div></div>';
+      ? 'Nigeria is home to hundreds of peoples. Many have a language of their own. This tree shows which languages belong together, like a family. Press a plus sign to open a branch, or look at the map.'
+      : 'This list names 610 peoples, also called tribes or ethnic groups, and shows how their languages are related. Open a branch to follow a language family down to its smallest groups, read the names from A to Z, or see on the map where each language is at home.') + '</p><div class="nat-in"><p class="wait">Opening the tree.</p></div></div>';
     N.nations().then(function (d) {
       if (!alive) return;
-      const f = memo.nat = memo.nat || { q: '', s: '', view: 'tree', open: null, az: '' }, one = arg && d.by[arg];
+      const f = memo.nat = memo.nat || Object.assign({ q: '', s: '', view: 'tree', open: null, az: '' }, N.state.nat), one = arg && d.by[arg];
+      N.state.nat = null;
       if (one && !again) { f.open = [...usual()].concat(d.way(one)); f.view = 'tree'; }
-      N.$('.nat-in', el).innerHTML = '<form class="filters" autocomplete="off"><label>Name<input type="search" name="q" placeholder="A people or a language"></label><label class="half">State<select name="s"><option value="">Every state</option>' + N.world.states.map(s => '<option value="' + s.i + '">' + esc(state(s.i)) + '</option>').join('') + '</select></label>' +
-        '<div class="nat-view" role="group" aria-label="How to show them"><button type="button" class="btn" data-v="tree">Language tree</button><button type="button" class="btn" data-v="az">A to Z</button></div></form>' +
+      N.$('.nat-in', el).innerHTML = '<form class="filters" autocomplete="off">' + N.nationViews(f.view) + '<label>Name<input type="search" name="q" placeholder="A people or a language"></label><label class="half">State<select name="s"><option value="">Every state</option>' + N.world.states.map(s => '<option value="' + s.i + '">' + esc(state(s.i)) + '</option>').join('') + '</select></label></form>' +
         '<p class="count" role="status"></p><div class="nat-out"></div>' + below(d, kids);
       const form = N.$('.filters', el), out = N.$('.nat-out', el), count = N.$('.count', el);
       form.q.value = f.q; form.s.value = f.s;
@@ -119,7 +122,13 @@
       }
       form.addEventListener('input', function (e) { f[e.target.name] = e.target.value; f.open = null; memo.left = 0; clearTimeout(wait); wait = setTimeout(() => alive && draw(), e.target.name === 'q' ? 180 : 0); });
       form.addEventListener('submit', e => e.preventDefault());
-      N.$('.nat-view', el).addEventListener('click', e => { const b = e.target.closest('button'); if (b) { f.view = b.dataset.v; draw(true); } });
+      N.$('.nat-view', el).addEventListener('click', function (e) {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.v !== 'map') { f.view = b.dataset.v; draw(true); return; }
+        /* the map opens at what was asked for here: one people, or a state */
+        const list = pick(), q = N.plain(f.q), same = q && (list.length === 1 ? list[0] : list.find(p => N.plain(bare(p)) === q));
+        N.go('languages' + (same ? '-' + same.i : f.s ? '-in-' + f.s : ''));
+      });
       out.addEventListener('click', function (e) {
         const b = e.target.closest('[data-b]'), all = e.target.closest('[data-all]'), az = e.target.closest('.az button');
         if (az) { f.az = f.az === az.textContent ? '' : az.textContent; const c = az.textContent; draw(); N.$$('.az button', out).find(x => x.textContent === c).focus({ preventScroll: true }); }
@@ -147,6 +156,7 @@
   };
 
   /** what stands under the tree */
+  N.nationsText = below;
   function below(d, kids) {
     const n = f => d.p.filter(f).length, a = (u, t) => '<a href="' + u + '">' + t + '</a>';
     if (kids) return '<div class="nat-text"><section><h2>How many are there?</h2><p>Nobody knows for sure. The government does not ask people about it when it counts everyone. This list has 610 peoples. Other lists have fewer or more.</p></section>' +
@@ -166,29 +176,40 @@
   }
 
   /* ---------- the page of one people ---------- */
+  /** what the page of a people says first, and what it needs to know about the branches around it */
+  function about(d, p, kids) {
+    const way = d.way(p), top = d.t[way[0]][1], alone = top === 'No known relative', name = bare(p);
+    /* the smallest branch that holds others too */
+    let near = p.t; while (near > 0 && d.count[near] < 2) near = d.t[near][0];
+    const kin = near > 0 && !alone ? d.inside(near).filter(x => x !== p) : [], few = kin.length <= 14, far = kin.length > 60;
+    const st = p.s.map(i => '<a href="#s-' + i + '">' + esc(state(i)) + '</a>'), places = N.list(st) + (p.s.length > 1 ? '' : p.s[0] === 'fct' ? '' : ' State');
+    const say = kids
+      ? ['The ' + esc(name) + ' are one of the peoples of Nigeria. ' + (p.u ? 'Most of them live in another country, but some live in ' : 'They live in ') + places + '.', p.x ? 'Hardly anyone speaks their old language, ' + esc(p.l) + ', any more.' : 'Their language is called ' + esc(p.l) + '.' + (alone ? ' No other language in the world is known to be like it.' : far ? ' No other language in this list is close to it.' : few && kin.length ? ' It is a close relative of the ' + (kin.length > 1 ? 'languages' : 'language') + ' of the ' + N.list(kin.slice(0, 3).map(x => '<a href="#n-' + x.i + '">' + esc(bare(x)) + '</a>')) + '.' : '')]
+      : ['The ' + esc(name) + ' are a people ' + (p.u ? 'with communities in ' : 'of ') + places + '. ' + (p.x ? 'Their language, ' + esc(p.l) + ', is extinct or dying, and they may now speak another one.' : alone ? 'Their language is ' + esc(p.l) + '.' : 'Their language, ' + esc(p.l) + ', belongs to the ' + esc(top) + ' family.') + (alone ? ' It has no known relative.' : '')].concat(p.k ? [esc(p.k)] : []);
+    return { way, top, alone, name, near, kin, few, far, say };
+  }
+  /** the same sentences without links, for the search */
+  N.nationSay = (p, kids) => about(N.nat, p, kids).say.map(s => s.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim());
+  /** the states of a people in a few words */
+  N.nationAt = p => (p.s.length > 3 ? p.s.slice(0, 2).map(state).join(', ') + ' and ' + (p.s.length - 2) + ' more states' : N.list(p.s.map(state)));
+
   N.pages.n = function (el, id) {
     let alive = true; const kids = N.kids();
     el.innerHTML = '<div class="wrap page"><p class="wait">Opening the page.</p></div>';
     N.nations().then(function (d) {
       if (!alive) return;
       const p = d.by[id]; if (!p) { N.pages.lost(el, 'n-' + id); return; }
-      const way = d.way(p), top = d.t[way[0]][1], alone = top === 'No known relative', name = bare(p);
-      /* the smallest branch that holds others too */
-      let near = p.t; while (near > 0 && d.count[near] < 2) near = d.t[near][0];
-      const kin = near > 0 && !alone ? d.inside(near).filter(x => x !== p) : [], few = kin.length <= 14, far = kin.length > 60;
-      const st = p.s.map(i => '<a href="#s-' + i + '">' + esc(state(i)) + '</a>'), places = N.list(st) + (p.s.length > 1 ? '' : p.s[0] === 'fct' ? '' : ' State');
-      const say = kids
-        ? ['The ' + esc(name) + ' are one of the peoples of Nigeria. ' + (p.u ? 'Most of them live in another country, but some live in ' : 'They live in ') + places + '.', p.x ? 'Hardly anyone speaks their old language, ' + esc(p.l) + ', any more.' : 'Their language is called ' + esc(p.l) + '.' + (alone ? ' No other language in the world is known to be like it.' : far ? ' No other language in this list is close to it.' : few && kin.length ? ' It is a close relative of the ' + (kin.length > 1 ? 'languages' : 'language') + ' of the ' + N.list(kin.slice(0, 3).map(x => '<a href="#n-' + x.i + '">' + esc(bare(x)) + '</a>')) + '.' : '')]
-        : ['The ' + esc(name) + ' are a people ' + (p.u ? 'with communities in ' : 'of ') + places + '. ' + (p.x ? 'Their language, ' + esc(p.l) + ', is extinct or dying, and they may now speak another one.' : alone ? 'Their language is ' + esc(p.l) + '.' : 'Their language, ' + esc(p.l) + ', belongs to the ' + esc(top) + ' family.') + (alone ? ' It has no known relative.' : '')].concat(p.k ? [esc(p.k)] : []);
+      const { way, top, alone, name, near, kin, few, far, say } = about(d, p, kids);
       const facts = [[p.s.length > 1 ? 'States' : 'State', p.s.map(i => '<a href="#s-' + i + '">' + esc(state(i)) + '</a>').join(', ')], ['Language', esc(p.l)], ['Family', esc(top)], ['Also called', esc((p.o || []).join(', '))]].concat(kids ? [] : [['Avoid', p.a ? esc(p.a.join(', ')) + ' <span class="soft small">(not recommended by the atlas)</span>' : ''], ['Speakers', p.m ? esc(p.m) + ' <span class="soft small">(as the atlas reports it; old figures, not the population of today)</span>' : ''], ['Places', p.w ? esc(p.w) + ' <span class="soft small">(from the atlas; some areas and states have changed since)</span>' : '']]).filter(x => x[1]);
       const src = [p.z && ['https://en.wikipedia.org/wiki/' + encodeURIComponent(p.z.replace(/ /g, '_')), p.z + ', Wikipedia' + (p.c.includes('A') ? ', with the table of the Atlas of Nigerian Languages (2019)' : '')], p.g && ['https://glottolog.org/resource/languoid/id/' + p.g, 'The language in Glottolog'], p.c.includes('V') && [VANGUARD, 'Vanguard’s list of 371 “tribes”, 2017']].filter(Boolean);
       el.innerHTML = '<div class="wrap page"><p class="crumb"><a href="#peoples">Ethnic groups</a></p><h1>' + N.nice(p) + '</h1><div class="art" style="margin-top:22px"><div><div class="story">' + say.map(s => '<p>' + s + '</p>').join('') + '</div>' +
         (p.b ? '<h2>Branches of this people</h2><ul class="nat-b"><li>' + p.b.map(esc).join('</li><li>') + '</li></ul>' : '') +
         '<h2>' + (kids ? 'The family of the language' : 'Its place in the language tree') + '</h2>' + (alone ? '<p>This language stands alone. No relative of it is known.</p>' : '<ol class="nat-line ' + (FAM[top] || 'f-no') + '">' + way.map(i => '<li><span>' + esc(d.t[i][1]) + '</span><small>' + d.count[i] + (d.count[i] === 1 ? ' people' : ' peoples') + '</small></li>').join('') + '<li class="me"><span>' + esc(name) + '</span></li></ol>') +
-        (p.q ? '<p>The exact branch is not known. This is the smallest group that is certain.</p>' : '') + '<p><a class="btn" href="#peoples-' + p.i + '">Show it in the tree</a></p>' +
+        (p.q ? '<p>The exact branch is not known. This is the smallest group that is certain.</p>' : '') + '<p><a class="btn" href="#peoples-' + p.i + '">Show it in the tree</a> <a class="btn" href="#languages-' + p.i + '">Show it on the map</a></p>' +
         (kin.length ? '<h2>' + (kids ? 'Peoples with a related language' : 'Closest relatives by language') + '</h2>' + (far ? '<p>' + (kids ? 'No people in this list speaks a language that is close to theirs.' : 'No people in this list is close. The next wider branch, ' + esc(d.t[near][1]) + ', holds ' + kin.length + ' others.') + '</p>' : (few ? '' : '<p>All ' + kin.length + ' share the branch ' + esc(d.t[near][1]) + '.</p>') + '<ul class="chips">' + kin.slice(0, few ? 14 : 12).map(chip).join('') + '</ul>' + (few ? '' : rest(kin.slice(12)))) : '') +
         '</div><aside class="side"><section><h2>Facts</h2><dl class="facts">' + facts.map(f => '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>').join('') + '</dl></section>' +
         (kids ? '' : '<section class="sure"><b>' + (p.c.length > 2 ? 'Found in three sources' : p.c.length === 2 ? 'Found in two sources' : 'Found in one source only') + '</b><p>' + (p.c.length > 1 ? 'The sources lean on each other in part, and nothing was checked with the community itself.' : 'This could be a people, or a village or dialect counted as one.') + '</p></section><section><h2>Sources</h2><ol class="srcs">' + src.map(s => '<li><a href="' + esc(s[0]) + '">' + esc(s[1]) + '</a></li>').join('') + '</ol></section>') + '</aside></div></div>';
+      N.pictures(el, 'n-' + p.i);
     }).catch(e => { console.error(e); if (alive) el.innerHTML = '<div class="wrap page"><h1>The list did not load</h1><p>Check the connection and open the page again.</p></div>'; });
     return () => { alive = false; };
   };
@@ -204,11 +225,7 @@
         const h = N.$('h2', box); h.focus({ preventScroll: true });
         h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       });
-      box.innerHTML = '<h2 tabindex="-1">Ethnic groups of ' + esc(t) + '</h2><p>' + (N.kids() ? (one ? 'This people has a home here.' : 'These peoples have a home here.') : (one ? 'One people is' : list.length + ' peoples are') + ' listed here by the sources, mostly after the places where the language is at home. Nigerians of many other groups live here too.') + ' <a href="#peoples">All ethnic groups</a></p><ul class="chips">' + list.slice(0, first).map(chip).join('') + '</ul>' + (list.length > first ? rest(list.slice(first)) : '');
+      box.innerHTML = '<h2 tabindex="-1">Ethnic groups of ' + esc(t) + '</h2><p>' + (N.kids() ? (one ? 'This people has a home here.' : 'These peoples have a home here.') : (one ? 'One people is' : list.length + ' peoples are') + ' listed here by the sources, mostly after the places where the language is at home. Nigerians of many other groups live here too.') + ' <a href="#peoples">All ethnic groups</a>. <a href="#languages-in-' + id + '">Their languages on the map</a>.</p><ul class="chips">' + list.slice(0, first).map(chip).join('') + '</ul>' + (list.length > first ? rest(list.slice(first)) : '');
     }).catch(() => 0);
   };
-
-  /** the part on the first page: how many peoples each language family has */
-  N.nationBand = kids => '<div><h2>' + (kids ? 'Hundreds of peoples' : 'Hundreds of peoples and their language tree') + '</h2><p>' + (kids ? 'Who lives in Nigeria? Climb through the tree of languages and find your own.' : 'The languages of 610 ethnic groups, from the great families down to the smallest branch. Find your own, or see who is at home in each state.') + '</p><p class="tr-to"><a class="btn main" href="#peoples">Open the language tree</a></p></div>' +
-    '<ul class="nat-bars">' + [['f-nc', 'Niger-Congo', 446, 'Yoruba, Igbo, Fulani, Tiv and Ijaw'], ['f-aa', 'Afro-Asiatic', 157, 'Hausa, Shuwa Arabs and Tuareg'], ['f-ns', 'Nilo-Saharan', 6, 'Kanuri and Zarma']].map(b => '<li class="' + b[0] + '"><b>' + b[1] + '</b><i style="width:' + (b[2] / 446 * 100).toFixed(1) + '%"></i><span>' + b[2] + ' peoples, such as ' + b[3] + '</span></li>').join('') + '</ul>';
 })();

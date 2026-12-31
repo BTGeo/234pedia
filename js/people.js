@@ -13,7 +13,7 @@
       '<label class="half">Office<select name="o">' + opt('', 'Every office', f.o) + Object.keys(N.kinds).map(k => opt(k, N.kinds[k], f.o)).join('') + '</select></label>' +
       '<label class="half">State<select name="s">' + opt('', 'Every state', f.s) + N.world.states.map(s => opt(s.i, s.n, f.s)).join('') + '<optgroup label="Former regions and states">' + N.world.former.map(s => opt(s.i, s.n, f.s)).join('') + '</optgroup></select></label>' +
       '<label class="half">Party<select name="y">' + opt('', 'Every party', f.y) + opt('Military', 'Military', f.y) + parties.map(y => opt(y, y + ', ' + N.partyNames[y], f.y)).join('') + '</select></label>' +
-      '<label class="half">Period<select name="e">' + opt('', '1914 to today', f.e) + N.world.eras.map(e => opt(e.i, N.year(e.a) + ' to ' + (e.b === 'now' ? 'today' : N.year(e.b)), f.e)).join('') + '</select></label>' +
+      '<label class="half">Period<select name="e">' + opt('', '1914 to today', f.e) + N.world.eras.map(e => opt(e.i, N.years(e), f.e)).join('') + '</select></label>' +
       '<label class="half">Show<select name="w">' + [['', 'Everyone'], ['now', 'In office now'], ['f', 'Women'], ['x', 'With a long biography'], ['d', 'Where sources differ']].map(x => opt(x[0], x[1], f.w)).join('') + '</select></label>' +
       '<label class="half">Order<select name="by">' + [['rank', 'Highest office first'], ['name', 'By name'], ['new', 'Latest first'], ['old', 'Earliest first']].map(x => opt(x[0], x[1], f.by)).join('') + '</select></label></form>' +
       '<div class="az" role="group" aria-label="First letter"></div><p class="count" role="status"></p><div class="out"></div></div>';
@@ -79,8 +79,8 @@
   N.pages.o = function (el, id) {
     const o = N.offices[id];
     if (!o) return N.pages.lost(el, id);
-    const a = ABOUT[id], kids = N.kids(), main = o.t.filter(t => t.o !== 'minst'), juniors = o.t.filter(t => t.o === 'minst'), missing = o.t.some(t => t.d === 'm' || !t.a);
-    el.innerHTML = '<div class="wrap page"><p class="crumb"><a href="#governments">Governments</a></p><h1>' + esc(a ? a[0] : /portfolio|Secretary/i.test(o.n) ? o.n : 'Ministry: ' + o.n) + '</h1><p style="max-width:57ch;margin-top:10px">' + esc(a ? a[kids ? 2 : 1] : N.ministry(o.n)) + (a ? '' : ' ' + N.commas(new Set(o.t.map(t => t.p)).size) + ' people in the list worked there as a minister.') + '</p><div class="reign"></div>' +
+    const a = ABOUT[id], kids = N.kids(), main = o.t.filter(t => t.o !== 'minst'), juniors = o.t.filter(t => t.o === 'minst'), missing = o.t.some(t => t.d === 'm' || !t.a), work = N.world.sect.filter(x => x[6].includes('o-' + id));
+    el.innerHTML = '<div class="wrap page"><p class="crumb"><a href="#governments">Governments</a></p><h1>' + esc(a ? a[0] : /portfolio|Secretary/i.test(o.n) ? o.n : 'Ministry: ' + o.n) + '</h1><p style="max-width:57ch;margin-top:10px">' + esc(a ? a[kids ? 2 : 1] : N.ministry(o.n)) + (a ? '' : ' ' + N.commas(new Set(o.t.map(t => t.p)).size) + ' people in the list worked there as a minister.') + '</p>' + (work.length ? '<p>' + (kids ? 'Read about this work: ' : 'What it looks after: ') + work.map(x => '<a href="#sector-' + x[0] + '">' + esc(x[2]) + '</a>').join(', ') + '.</p>' : '') + '<div class="reign"></div>' +
       (main.length ? '<h2 style="margin:34px 0 10px">' + (a ? 'In order' : 'Ministers in order') + '</h2>' + N.termTable(main, ['Office', t => esc(t.l)]) : '') + (juniors.length ? '<h2 style="margin:34px 0 10px">Ministers of state</h2>' + N.termTable(juniors) : '') +
       (!kids && !a ? '<p class="soft" style="margin-top:20px">Ministries have often been joined, split and renamed. The list groups them under one plain name.' + (missing ? ' Some dates are missing.' : '') + '</p>' : '') + '</div>';
     N.reign(N.$('.reign', el), main);

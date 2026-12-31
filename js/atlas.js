@@ -30,22 +30,34 @@
     return posts;
   };
   const PRESETS = [['1914-01-01', 'Amalgamation'], ['1960-10-01', 'Independence'], ['1967-05-30', 'Biafra declared'], ['1979-10-01', 'Second Republic'], ['1993-06-12', 'The 12 June election'], ['1999-05-29', 'Return to democracy'], ['now', 'Today']];
-  N.pages.day = function (el) {
-    const st = N.state.day = N.state.day || { d: '1979-10-01' };
-    el.innerHTML = '<div class="wrap page"><h1>Any day</h1><p>Move the slider or pick a date. The page shows who led the country, who ran each part of it, and what else had just happened.</p>' +
+  /** arg: a day of the year such as 12-31, which opens the page at the last time it came and shows what happened on it */
+  N.pages.day = function (el, arg) {
+    const st = N.state.day = N.state.day || { d: '1979-10-01' }, fresh = !N.memo.seen, md = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(arg) && arg !== '02-29' ? arg : '';
+    if (md && fresh) st.d = (+N.today.slice(0, 4) - (md > N.today.slice(5) ? 1 : 0)) + '-' + md;
+    const list = '<section class="today day-list"></section>';
+    el.innerHTML = '<div class="wrap page"><h1>Any day</h1>' + (md ? list : '') + '<p>Move the slider or pick a date. The page shows who led the country, who ran each part of it, and what else had just happened.</p>' +
       '<div class="pickers"><label>Date<input type="date" class="date" min="1914-01-01" max="' + N.today + '"></label><button type="button" class="btn lite" data-by="-1">A year back</button><button type="button" class="btn lite" data-by="1">A year on</button></div>' +
       '<label class="vh" for="dayr">Year</label><input id="dayr" type="range" min="1914" max="' + N.num('now').toFixed(3) + '" step="0.0833">' +
       '<ul class="chips">' + PRESETS.map(x => '<li><button type="button" data-d="' + (x[0] === 'now' ? N.today : x[0]) + '">' + x[1] + '</button></li>').join('') + '</ul>' +
-      '<p class="when" aria-live="polite"></p><p class="rule"></p><ul class="top3"></ul><div class="map-two"><div><div class="map fill day-map"></div><p class="small soft note"></p></div><div class="who"></div></div></div>';
+      '<p class="when" aria-live="polite"></p><p class="rule"></p><ul class="top3"></ul><div class="map-two' + (md ? '' : ' day-two') + '"><div><div class="map fill day-map"></div><p class="small soft note"></p></div><div class="who"></div>' + (md ? '' : list) + '</div></div>';
     const $ = s => N.$(s, el), range = $('#dayr'), date = $('.date');
     const iso = y => { const Y = Math.floor(y), D = new Date(Date.UTC(2000, 0, 1 + Math.round((y - Y) * 366))); return Y + '-' + String(D.getUTCMonth() + 1).padStart(2, '0') + '-' + String(Math.min(D.getUTCDate(), D.getUTCMonth() === 1 ? 28 : 31)).padStart(2, '0'); };
-    let land = null;
+    let land = null, told = '', wait = 0;
+    /** the same day in every year on record: the six lines that weigh most, and all of them folded under these */
+    function years(day) {
+      const at = day.slice(5); if (at === told) return; told = at;
+      const n = N.dayLines(at).length, name = N.fmt(day).replace(/ \d+$/, '');
+      $('.day-list').innerHTML = '<h2>On ' + name + ', year by year</h2>' + (n ? N.dayList(at, 6) + (n > 6 ? '<details><summary>All ' + n + ' entries for ' + name + '</summary>' + N.dayList(at) + '</details>' : '') : '<p>Nothing is on record for this day of the year.</p>');
+      N.dayLinks($('.day-list'));
+    }
     const tip = (u, d, day) => { const t = stateHead(u, d); return N.unitName(u, day) + (t.length ? ': ' + t.map(x => N.byId[x.p].n + ' (' + x.l + ')').join(', ') : ''); };
     function show(from) {
       const day = st.d > N.today ? N.today : st.d, d = N.num(day) + 0.0005, rule = N.rule(d);
       if (from !== range) range.value = d;
       if (from !== date) date.value = day;
       N.$$('[data-d]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.d === day));
+      /* while the slider moves, the list waits until it stands still */
+      clearTimeout(wait); if (from === range) wait = setTimeout(() => el.contains(range) && years(day), 180); else years(day);
       $('.when').textContent = N.fmt(day);
       const era = N.world.eras.find(e => N.num(e.a) <= d && d < (e.b === 'now' ? 9999 : N.num(e.b)));
       $('.rule').innerHTML = '<b>' + N.kindName[rule] + '.</b> ' + (era ? 'This day falls in the period “<a href="#e-' + era.i + '">' + esc(era.t) + '</a>”.' : '');

@@ -138,14 +138,15 @@
     return t.y === 'Military' ? 'M' : 'C';
   };
 
-  /** a person's own cloth, with the initials woven into it; for someone who has no entry p holds just a name and a kind of cloth */
+  /** a person's own cloth, with the initials woven into it; for someone who has no entry p holds just a name and a kind of cloth.
+      With p.text the cloth carries those letters instead, such as a year; a space in them begins a new line */
   N.portrait = function (canvas, p) {
     const w = canvas.clientWidth || 160, h = canvas.clientHeight || 200, th = w < 90 ? 1 : 2;
-    const n = Math.round(w / th), m = Math.ceil(h / th), text = N.initials(p.n);
+    const n = Math.round(w / th), m = Math.ceil(h / th), rows = (p.text || N.initials(p.n)).split(' '), text = rows.reduce((a, b) => (b.length > a.length ? b : a));
     const mask = maskOf(n, m, function (g) {
-      const size = Math.min(m * 0.62, (n * 0.86) / (text.length * 0.62));
+      const size = Math.min(m * (rows.length > 1 ? 0.41 : 0.62), (n * 0.86) / (text.length * 0.62));
       g.font = '800 ' + size + 'px "Atkinson Hyperlegible Next", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(text, n / 2, m * 0.53);
+      rows.forEach((r, i) => g.fillText(r, n / 2, m * 0.53 + (i - (rows.length - 1) / 2) * size * 0.88));
       const edge = Math.round(m * 0.1);
       for (let u = 0; u < n; u++) for (let v = 0; v < 6; v++) if (Math.abs(((u + 3) % 8) - 4) === v % 5) { g.fillRect(u, edge - 3 + v, 1, 1); g.fillRect(u, m - edge - 3 + v, 1, 1); }
     });

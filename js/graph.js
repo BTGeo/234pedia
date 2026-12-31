@@ -72,7 +72,7 @@
     N.world.states.forEach(s => add({ i: 'st-' + s.i, c: AT.government, n: s.n + (s.i === 'fct' ? ', the capital territory' : ' State'), w: (s.a || '') + '..', s, go: 's-' + s.i }));
     N.world.former.forEach(s => add({ i: 'st-' + s.i, c: AT.government, n: s.n, w: s.a + '..' + (s.b || ''), s, old: true, go: 's-' + s.i }));
     N.world.events.forEach(e => add({ i: 't-' + e.d, c: AT.time, n: e.t, w: e.d, ev: e, go: 'timeline' }));
-    N.world.eras.forEach(e => add({ i: 'era-' + e.i, c: AT.time, n: e.t, w: e.a + '..' + e.b, era: e, go: 'e-' + e.i }));
+    N.world.eras.forEach(e => add({ i: 'era-' + e.i, c: AT.time, n: e.t, w: e.a + '..' + (e.b === 'now' ? '' : e.b), era: e, go: 'e-' + e.i }));
 
     /** joins two entries; l[0] says what a is to b, l[1] what b is to a */
     const join = function (a, b, l, w, more) {

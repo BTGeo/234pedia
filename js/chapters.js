@@ -99,7 +99,6 @@
       try { el.style.setProperty('--t' + k, 'url(' + c.toDataURL('image/png') + ')'); } catch (e) { /* the plain colour of the cloth stays */ }
     });
   }
-  N.threads = threads;
   N.pages.history = function (el) {
     const kids = N.kids(), all = list(), go = nextUp(), small = phone(), st = N.state.hymenu = N.state.hymenu || { open: {}, parts: {} };
     const row = function (c, n) {
@@ -134,11 +133,6 @@
     const allOpen = () => all.every(c => !shown(c).length || st.open[c.i]);
     const label = () => { const on = allOpen(); every.setAttribute('aria-pressed', on); every.textContent = on ? 'Hide the events' : 'Show all ' + count() + ' events'; };
     all.forEach(c => st.open[c.i] && fill(c.i)); label();
-    /* a part that was chosen on the first page is opened and brought into view */
-    if (N.state.hypart != null) {
-      const i = N.state.hypart; N.state.hypart = null;
-      part(i, true); requestAnimationFrame(() => requestAnimationFrame(() => { const s = N.$('#hy-part' + (i + 1), box); if (s) s.scrollIntoView({ block: 'start' }); }));
-    }
     box.addEventListener('click', function (e) {
       const more = e.target.closest('[data-more]'), p = e.target.closest('[data-part]');
       if (more) { st.open[more.dataset.more] = !st.open[more.dataset.more]; fill(more.dataset.more); label(); }
@@ -182,7 +176,6 @@
       const X = D.ch[n], ev = X.e.map((e, i) => [e, i + 1]).filter(x => !kids || x[0].c), left = X.e.length - ev.length;
       const who = [...new Set(X.e.flatMap(e => e.p || []))].map(p => D.who[p]);
       N.$('.story', box).innerHTML = N.paras(kids ? X.k : X.s);
-      if (kids && 'speechSynthesis' in window) N.$('.hy-head', box).insertAdjacentHTML('beforeend', '<p class="tools"><button type="button" class="btn read-out">Read to me</button></p>');
       N.$('.hy-body', box).innerHTML = '<h2>What happened</h2><ol class="hy-evl">' + ev.map(x => happened(D, x[0], x[1])).join('') + '</ol>' +
         (kids && left ? '<p class="hy-moreout">' + (ev.length ? 'The Standard page of this chapter tells ' + plural(left, 'more event', 'more events') + '.' : 'The Standard page tells the events of this chapter one by one.') + ' <button type="button" class="btn lite tostd">Open the Standard page</button></p>' : '') +
         '<nav class="hy-end" aria-label="Before and after this chapter">' + (prev ? '<a href="#h-' + prev.i + '"><small>Chapter ' + n + '</small><b>' + esc(prev.t) + '</b></a>' : '<a href="#history"><small>The menu</small><b>All chapters</b></a>') +
@@ -191,6 +184,7 @@
         (kids ? '<ul class="chips">' + who.map(w => '<li>' + link(goal(w), esc(w.n)) + '</li>').join('') + '</ul>' : '<ul>' + who.map(w => '<li>' + link(goal(w), esc(w.n)) + ' <span>' + N.rich(w.r) + '</span></li>').join('') + '</ul>') + '</section>' : '') +
         (X.g.length ? '<section class="hy-folk hy-stars"><h2>In the galaxy</h2><ul class="chips">' + X.g.map(s => '<li>' + link('star-' + s[0], N.motif(s[2]) + esc(s[1])) + '</li>').join('') + '</ul></section>' : '') + '</aside>');
       chapterMap(N.$('.hy-map', box), D, X, () => gone);
+      N.pictures(box, 'h-' + c.i);
       const show = function (i, look, still) {
         const li = N.$('#hy-e' + i, box);
         N.$$('.hy-ev.on', box).forEach(x => x.classList.remove('on'));
@@ -205,19 +199,11 @@
         if (a) { e.preventDefault(); N.jump(a.hash.slice(1)); if (phone()) N.$('.hy-nav > details', box).open = false; show(+a.hash.split('--')[1], true); }
         if (e.target.closest('.hy-end .on')) mark(c);
         if (e.target.closest('.tostd')) { scrollTo(0, 0); N.level('std', true); }
-        const aloud = e.target.closest('.read-out');
-        if (aloud) speak(aloud, c.t + '. ' + N.$('.story', box).textContent + ' ' + ev.map(x => x[0].t + '. ' + N.bare(x[0].c)).join(' '));
       });
       /* a chapter is read when its end has come into view */
       if ('IntersectionObserver' in window) { eye = new IntersectionObserver(l => { if (l[0].isIntersecting && scrollY > 200) mark(c); }); eye.observe(N.$('.hy-end', box)); }
     }).catch(e => { console.error(e); if (!gone) failed(box); });
-    return () => { gone = true; if (eye) eye.disconnect(); if ('speechSynthesis' in window) speechSynthesis.cancel(); };
-  }
-  function speak(button, text) {
-    if (speechSynthesis.speaking) { speechSynthesis.cancel(); button.textContent = 'Read to me'; return; }
-    const say = new SpeechSynthesisUtterance(text), done = () => { button.textContent = 'Read to me'; };
-    say.rate = 0.92; say.onend = say.onerror = done; speechSynthesis.speak(say); button.textContent = 'Stop reading';
-    setTimeout(() => { if (!speechSynthesis.speaking) { done(); N.say('This device has no reading voice'); } }, 700);
+    return () => { gone = true; if (eye) eye.disconnect(); };
   }
 
   /* ---------- maps ---------- */
@@ -478,12 +464,6 @@
     next: () => nextUp(),
     /** a box with the chapters of a period */
     box: (a, b, title) => { const some = N.told.span(a, b); return some.length ? '<h2 style="margin:32px 0 10px">' + title + '</h2>' + N.told.chips(some) : ''; },
-    /** the six parts on the first page, each beside the cloth of those who ruled */
-    six: () => '<ol class="hy-six">' + N.world.parts.map(function (p, i) {
-      const mine = list().filter(c => c.p === i), runs = [];
-      mine.forEach(c => { const l = runs[runs.length - 1]; if (l && l[0] === c.r) l[1]++; else runs.push([c.r, 1]); });
-      return '<li><span class="hy-thread" aria-hidden="true">' + runs.map(r => '<i class="t' + r[0] + '" style="flex:' + r[1] + '"></i>').join('') + '</span><a href="#history" data-hypart="' + i + '"><small class="num">Part ' + (i + 1) + '</small><b>' + esc(p[0]) + '</b><span class="num">' + esc(p[1]) + '</span><span>' + mine.length + ' chapters</span></a></li>';
-    }).join('') + '</ol>',
     chips: some => '<ul class="chips">' + some.map(x => '<li><a href="#h-' + x[0].i + '">' + (x[1] + 1) + '. ' + esc(x[0].t) + '</a></li>').join('') + '</ul>'
   };
 })();

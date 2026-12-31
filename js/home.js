@@ -1,4 +1,4 @@
-/* The home page: the cloth of rulers, today, the nine doorways and the eight periods. */
+/* The first page: the cloth of rulers, the nine subjects and a little for today. With it what other pages take from here: who ruled when, what happened on a day of the year, and the eight periods. */
 (function () {
   'use strict';
   const N = window.Nigeriana, esc = N.esc;
@@ -90,95 +90,86 @@
     });
     return out.sort((a, b) => a.w - b.w || a.y - b.y);
   };
-  /** the six lines for today: the weightiest, and a second line for the same person or a third for the same date only when there is room */
-  N.dayPick = function (md) {
+  /** the lines for today, three on the first page: the weightiest, and a second line for the same person or a third for the same date only when there is room */
+  N.dayPick = function (md, most) {
     const all = N.dayLines(md), pick = [], seen = new Set(), days = {};
     const take = strict => all.forEach(function (x) {
-      if (pick.length === 6 || pick.includes(x) || (strict && (x.who.some(i => seen.has(i)) || days[x.d] === 2))) return;
+      if (pick.length === (most || 6) || pick.includes(x) || (strict && (x.who.some(i => seen.has(i)) || days[x.d] === 2))) return;
       pick.push(x); x.who.forEach(i => seen.add(i)); days[x.d] = (days[x.d] || 0) + 1;
     });
     take(true); take(false);
     return pick.sort((a, b) => a.y - b.y || a.w - b.w);
   };
 
-  const DOORS = [['people', 'C'], ['states', 'M'], ['governments', 'B'], ['assembly', 'M'], ['timeline', 'B'], ['day', 'C'], ['galaxy', 'M'], ['quiz', 'C'], ['words', 'B']];
+  /** the lines for one day of the year as a list; most: how many of them, or none for all */
+  N.dayList = (md, most) => '<ul>' + (most ? N.dayPick(md, most) : N.dayLines(md).sort((a, b) => a.y - b.y || a.w - b.w)).map(x => '<li><b class="num">' + x.y + '</b><span>' + x.html + '</span></li>').join('') + '</ul>';
+  /** a link in such a list that leads into the timeline opens it at its event */
+  N.dayLinks = box => N.$$('[data-ev]', box).forEach(a => a.addEventListener('click', () => { N.state.event = a.dataset.ev; }));
 
+  /* ---------- the eight periods, for the page of History ---------- */
+  N.periods = function (kids) {
+    const R = N.rulers(), army = SOLDIERS.reduce((s, x) => s + N.num(x[1]) - N.num(x[0]), 0), free = N.num('1999-05-29') - N.num('1960-10-01');
+    return '<p class="claim">' + (kids ? 'Soldiers, not voters, chose the leader for most of the first 39 years.' : 'Soldiers ruled Nigeria for ' + Math.round(army) + ' of its first ' + Math.round(free) + ' years.') + '</p>' +
+      '<p>' + (kids ? 'In the blue years soldiers ruled, and people could not vote for their leader.' : 'The army held power from 1966 to 1979 and, but for 83 days in 1993, from the end of 1983 to 29 May 1999.') + ' <a href="#o-leaders">See all the leaders in order</a>.</p>' +
+      N.key(R, kids, kids ? 'Each piece of cloth is one leader. A long piece means many years.' : 'Each piece of cloth is one leader, as long as the time in power.') +
+      '<ol class="eras">' + N.world.eras.map(e => '<li><a href="#e-' + e.i + '"><span class="num">' + N.years(e) + '</span><b>' + esc(e.t) + '</b><span class="strip"><canvas data-era="' + e.i + '" aria-hidden="true"></canvas></span></a></li>').join('') + '</ol>';
+  };
+  N.drawPeriods = function (box) {
+    N.paintLegend(box, 1);
+    N.$$('[data-era]', box).forEach(function (d) {
+      const e = N.eras[d.dataset.era], a = N.num(e.a), b = N.num(e.b), list = N.rulers().filter(r => r.B > a + 0.01 && r.A < b - 0.01);
+      N.weaveLater(d, () => N.strip(d, list, a, b, 0));
+    });
+  };
+
+  /* ---------- the first page: the search under the cloth, the nine subjects, and a little for today. It stays this short on purpose:
+     whatever is new gets a line in its subject (js/subjects.js), and no part of its own here ---------- */
   N.pages.home = function (el) {
-    const kids = N.kids(), R = N.rulers(), from = R[0].A, to = N.num('now'), all = N.commas(N.people.length);
+    const kids = N.kids(), R = N.rulers(), from = R[0].A, to = N.num('now'), all = N.commas(N.people.length), next = N.told.next();
     const famous = N.people.filter(p => p.x), star = famous[Math.floor(N.random(N.seed(N.today))() * famous.length)];
-    const army = SOLDIERS.reduce((s, x) => s + N.num(x[1]) - N.num(x[0]), 0), free = N.num('1999-05-29') - N.num('1960-10-01');
-    const today = N.dayPick(N.today.slice(5)), day = N.fmt(N.today).replace(/ \d+$/, '');
+    const md = N.today.slice(5), day = N.fmt(N.today).replace(/ \d+$/, ''), lines = N.dayLines(md).length;
     el.innerHTML = `
 <section class="hero">
   <div class="cloth"><canvas aria-hidden="true"></canvas>${R.map((r, i) => '<a href="#p-' + r.p.i + '" data-i="' + i + '" style="left:' + ((r.A - from) / (to - from) * 100).toFixed(3) + '%;width:' + ((r.B - r.A) / (to - from) * 100).toFixed(3) + '%" aria-label="' + esc(r.p.n + ', ' + r.t.l + ', ' + Math.floor(r.A) + ' to ' + (r.t.b === 'now' ? 'today' : Math.floor(r.B)) + '. ' + r.why) + '"></a>').join('')}</div>
   <div class="fringe"><canvas aria-hidden="true"></canvas></div>
   <div class="patch">
     <h1>+234pedia</h1>
-    <p>${kids ? 'An encyclopedia about the people who have led Nigeria. Who would you like to read about?' : 'An encyclopedia of the ' + all + ' people who have governed Nigeria since 1914 or led its army and police.'}</p>
+    <p>${kids ? 'An encyclopedia about Nigeria. What would you like to know?' : 'An encyclopedia of Nigeria in nine subjects, with the ' + all + ' people who have governed it since 1914 or led its army and police.'}</p>
     <form class="big-find" role="search" autocomplete="off">
       <label class="vh" for="q2">Search the encyclopedia</label>
-      <input id="q2" type="search" placeholder="Name or state" role="combobox" aria-expanded="false" aria-controls="hits2" aria-autocomplete="list">
+      <input id="q2" type="search" placeholder="Name or question" role="combobox" aria-expanded="false" aria-controls="hits2" aria-autocomplete="list" enterkeyhint="search">
       <button class="btn main">Search</button>
-      <div id="hits2" class="hits" role="listbox" aria-label="Search results" hidden></div>
+      <div id="hits2" class="hits" hidden></div>
     </form>
+    ${N.tries(kids)}
   </div>
 </section>
 <section class="wrap under">
   <output for="years"></output>
   <label class="vh" for="years">Move through the years</label><input id="years" type="range" min="${from}" max="${to}" step="0.01" value="${to}">
-  <div class="clothkey"><h2>How to read the cloth</h2><p>${kids ? 'Each strip is one leader. The first one, on the left, came in 1914. The last one, on the right, leads Nigeria today. Very thin strips have no room for a shape. Move the slider to read about them.' : 'Each strip is one leader, from 1914 on the left to today on the right. The thinnest strips have no room for a shape. Move the slider to read how each leader came to power.'}</p>${N.legend('Width', kids)}</div>
+  <details class="clothkey"><summary><span>How to read the cloth</span><span class="key">${[['b', 'British rule'], ['c', 'Civilians'], ['m', 'Soldiers']].map(x => '<span><i class="' + x[0] + '"></i>' + x[1] + '</span>').join('')}</span></summary>
+    <p>${kids ? 'Each strip is one leader. The first one, on the left, came in 1914. The last one, on the right, leads Nigeria today. Very thin strips have no room for a shape. Move the slider to read about them.' : 'Each strip is one leader, from 1914 on the left to today on the right. The thinnest strips have no room for a shape. Move the slider to read how each leader came to power.'}</p>${N.legend('Width', kids)}</details>
 </section>
-<section class="gx gx-home"><div class="wrap">
-  <header><div><h2>The Nigerian mind map</h2>
-  <p>${kids ? 'People, companies, countries and deals are all joined together. Pick a branch and follow it.' : 'Who and what has held power in Nigeria, and how it is all connected. Follow a branch, or enter the galaxy and see every star at once.'}</p></div>
-  <p class="gx-go"><a class="btn main" href="#galaxy">Enter the galaxy</a><a class="btn" href="#galaxy-religion">${N.themeMark(0)}Theme: religion</a></p></header>
-  ${N.menuMap(kids)}
+<section class="sec sj-home"><div class="wrap">
+  <header><h2>Nine subjects</h2><p>${kids ? 'Pick one and see what is in it.' : 'Everything in the encyclopedia, sorted. Some subjects are full, and some have only begun.'} <a href="#subjects">More ways in</a></p></header>
+  ${N.subjectMap(kids)}
 </div></section>
-<section class="sec hy-band"><div class="wrap">
-  <header><div><h2>From 1914 to the Biafran war</h2>
-  <p>${kids ? 'How did Nigeria begin, and why was there a war? Here is the whole story in ' + N.world.chapters.length + ' short chapters.' : 'How two colonies became one country, how it became free, and how it went to war with itself. ' + N.world.chapters.length + ' chapters tell what happened, step by step. There is also a map of the war with a slider, and a list of who was who.'}</p></div>
-  <p class="hy-start"><a class="btn main" href="#history">Open the history</a>${N.told.next() === null ? '<a class="btn" href="#h-war">The war on a map</a>' : '<a class="btn" href="#h-' + N.world.chapters[N.told.next()].i + '">Go on with chapter ' + (N.told.next() + 1) + '</a>'}</p></header>
-  ${N.told.six()}
-  <div class="hy-legend"><p>The cloth shows who ruled:</p>${N.colours(['B', 'C', 'M'])}</div>
-</div></section>
-<section class="sec tr-band"><div class="wrap">${N.tourBand(kids)}</div></section>
-<section class="sec"><div class="wrap two">
-  <div>
-    <p class="claim">${kids ? 'Soldiers, not voters, chose the leader for most of the first 39 years.' : 'Soldiers ruled Nigeria for ' + Math.round(army) + ' of its first ' + Math.round(free) + ' years.'}</p>
-    <p>${kids ? 'In the blue years soldiers ruled, and people could not vote for their leader.' : 'The army held power from 1966 to 1979 and, but for 83 days in 1993, from the end of 1983 to 29 May 1999.'}</p>
-    <p><a href="#o-leaders">See all the leaders in order</a></p>
-  </div>
+<section class="sec now-band"><div class="wrap two">
   <div class="today">
     <h2>On ${esc(day)}</h2>
-    ${today.length ? '<ul>' + today.map(x => '<li><b class="num">' + x.y + '</b><span>' + x.html + '</span></li>').join('') + '</ul>' : '<p>The encyclopedia has nothing for this day of the year. <a href="#timeline">Look through the timeline</a>.</p>'}
+    ${lines ? N.dayList(md, 3) + (lines > 3 ? '<p><a href="#day-' + md + '">More from this day</a></p>' : '') : '<p>The encyclopedia has nothing for this day of the year. <a href="#timeline">Look through the timeline</a>.</p>'}
   </div>
-</div></section>
-<section class="sec field-tan"><div class="wrap two">
   <div><h2>Today's article</h2>
-    <div class="pick">${N.face(star, true)}<div><h3><a href="#p-${star.i}">${esc(star.n)}</a></h3><p>${esc(N.role(star))}</p><p class="first"></p></div></div></div>
-  <div><h2>Or be surprised</h2><p>${kids ? 'Press the button and meet someone new.' : 'Open any one of the ' + all + ' entries, chosen by chance.'}</p><button type="button" class="btn lucky">Open a random article</button></div>
-</div></section>
-<section class="sec field-etu"><div class="wrap">
-  <h2>How the map was made</h2>
-  <p>${kids ? 'Nigeria began with two big halves. Today it has 36 states. Press a map, then move the slider yourself.' : 'Two halves in 1914, three regions in 1954, twelve states in 1967, thirty-six since 1996. Open a map and move the slider through the years.'}</p>
-  ${N.stops(y => '<a href="#states-' + y + '">', '</a>')}
-</div></section>
-<section class="sec nat-band"><div class="wrap">${N.nationBand(kids)}</div></section>
-<section class="sec" style="padding-top:0"><div class="wrap">
-  <h2>Nine more ways in</h2>
-  <ul class="doors">${DOORS.map(([id]) => { const n = N.nav.find(x => x[0] === id); return '<li><a href="#' + id + '"><canvas data-door="' + id + '" aria-hidden="true"></canvas><b>' + n[1] + '</b><span>' + n[2] + '</span></a></li>'; }).join('')}</ul>
-</div></section>
-<section class="sec" style="padding-top:0"><div class="wrap">
-  <h2>Eight periods</h2>
-  ${N.key(R, kids, kids ? 'Each piece of cloth is one leader. A long piece means many years.' : 'Each piece of cloth is one leader, as long as the time in power.')}
-  <ol class="eras">${N.world.eras.map(e => '<li><a href="#e-' + e.i + '"><span class="num">' + N.year(e.a) + ' to ' + (e.b === 'now' ? 'today' : N.year(e.b)) + '</span><b>' + esc(e.t) + '</b><span class="strip"><canvas data-era="' + e.i + '" aria-hidden="true"></canvas></span></a></li>').join('')}</ol>
-  <p class="soft" style="margin-top:26px">This first edition is about government. The peoples and their languages came next. Geography, the economy, the arts, science and sport can follow in the same shape.</p>
+    <div class="pick">${N.face(star, true)}<div><h3><a href="#p-${star.i}">${esc(star.n)}</a></h3><p>${esc(N.role(star))}</p>
+      <p class="picks"><button type="button" class="btn lucky">Open a random article</button>${next === null ? '' : '<a class="btn" href="#h-' + N.world.chapters[next].i + '">Go on with chapter ' + (next + 1) + '</a>'}</p></div></div></div>
 </div></section>`;
 
     const $ = s => N.$(s, el);
     /* the cloth */
     const c = $('.cloth canvas'), strips = N.stripsOf(R, from, to, c.clientWidth);
-    N.paint(c, strips, innerWidth < 700 ? 1 : 2); N.fringe($('.fringe canvas'), strips); N.paintLegend(el, c.clientWidth / (to - from));
+    N.paint(c, strips, innerWidth < 700 ? 1 : 2); N.fringe($('.fringe canvas'), strips);
+    /* the shapes of the legend have no size, and cannot be painted, while it is folded */
+    const key = $('.clothkey'); key.addEventListener('toggle', () => { if (key.open) N.paintLegend(key, c.clientWidth / (to - from)); });
     const out = $('output'), links = N.$$('.cloth a', el), slider = $('#years');
     function show(i, quiet) {
       const r = R[i];
@@ -194,19 +185,8 @@
     });
     if (memo.year) { slider.value = memo.year; turn(); } else show(R.length - 1, true);
     N.searchBox($('#q2'), $('#hits2'));
-    const map = $('.gx-home .mm'); N.wires(map, false); if ('ResizeObserver' in window) new ResizeObserver(() => { if (map.isConnected) N.wires(map, false); }).observe(map);
+    N.wired($('.sj-map'));
     $('.lucky').addEventListener('click', () => N.go('p-' + N.people[Math.floor(Math.random() * N.people.length)].i));
-    N.$$('[data-ev]', el).forEach(a => a.addEventListener('click', () => { N.state.event = a.dataset.ev; }));
-    N.threads($('.hy-band')); N.$$('[data-hypart]', el).forEach(a => a.addEventListener('click', () => { N.state.hypart = +a.dataset.hypart; }));
-    N.extra('stories.json').then(function (all) {
-      const s = all.find(x => x.i === star.i), box = $('.first');
-      if (s && box) box.textContent = kids ? N.bare(s.k) : N.bare(s.s[0]);
-    }).catch(() => 0);
-    N.extra('map.json').then(map => N.$$('[data-door]', el).forEach(d => N.weaveLater(d, () => N.door(d, d.dataset.door, DOORS.find(x => x[0] === d.dataset.door)[1], map)))).catch(() => 0);
-    N.weaveLater($('.four'), () => N.drawStops(el).catch(() => 0));
-    N.$$('[data-era]', el).forEach(function (d) {
-      const e = N.eras[d.dataset.era], a = N.num(e.a), b = N.num(e.b), list = R.filter(r => r.B > a + 0.01 && r.A < b - 0.01);
-      N.weaveLater(d, () => N.strip(d, list, a, b, 0));
-    });
+    N.dayLinks(el);
   };
 })();

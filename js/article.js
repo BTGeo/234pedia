@@ -67,12 +67,12 @@
       <button type="button" class="btn save" aria-pressed="${saved()}">${saved() ? 'In your notebook' : 'Save to notebook'}</button>
       <button type="button" class="btn cmp">Compare</button>
       <a class="btn" href="#star-${id}">See in the galaxy</a>
-      ${kids && 'speechSynthesis' in window ? '<button type="button" class="btn read-out">Read to me</button>' : ''}
     </div>
     ${p.t.length ? '<h2>' + (kids ? 'Jobs in government' : 'Offices held') + '</h2><ol class="posts">' + p.t.map(t => post(p, t, ax)).join('') + '</ol>' + (ax ? '<div class="axis num" aria-hidden="true"><span>' + ax.a + '</span><span>' + ax.b + '</span></div>' + N.colours(p.t.filter(t => t.A || t.B).map(N.kindOfTerm), 'Who ruled:') : '') : ''}
     ${mates.length ? '<h2>' + (kids ? 'Worked with' : 'Served alongside') + '</h2>' + N.chips(mates.slice(0, kids ? 6 : 14)) : ''}
     ${school ? '<h2>Also at ' + esc(N.school(school[0])) + '</h2>' + N.chips(school[1].slice(0, 10)) : ''}
     ${town.length ? '<h2>Also born in ' + esc(p.bp) + '</h2>' + N.chips(town.slice(0, 10)) : ''}
+    ${N.casesFor(id)}
     ${events.length ? '<h2>In the timeline</h2><ul>' + events.map(e => '<li>' + N.fmt(e.d) + ': <a href="#timeline" data-ev="' + e.d + '">' + esc(e.t) + '</a></li>').join('') + '</ul>' : ''}
     ${N.told.person(id).length ? '<h2>' + (kids ? 'In the story from 1914 to 1970' : 'In the history from 1914 to the Biafran war') + '</h2>' + N.told.chips(N.told.person(id)) : ''}
     ${kids ? '' : '<h2>Sources</h2><ol class="srcs">' + src.map(i => '<li><a href="' + esc(N.sources ? N.sources[i][1] : '') + '" data-src="' + i + '">Source ' + (i + 1) + '</a></li>').join('') + (p.w ? '<li><a href="https://en.wikipedia.org/wiki/' + encodeURIComponent(p.w.replace(/ /g, '_')) + '">Wikipedia: ' + esc(p.w) + '</a> (life facts, with <a href="https://www.wikidata.org/">Wikidata</a>)</li>' : '') + '</ol>'}
@@ -98,6 +98,7 @@
         if (s && s.f) story.insertAdjacentHTML('afterend', '<div class="fun"><h2>Did you know?</h2><p>' + N.rich(s.f) + '</p></div>');
         if (!s) story.insertAdjacentHTML('afterend', '<p class="soft small">Short entry, put together from the facts on this page. A longer biography has not been written yet.</p>');
       }
+      N.pictures(el, 'p-' + id);
     }
     if (p.x) N.extra('stories.json').then(a => { if (story.isConnected) write(a.find(x => x.i === id)); }).catch(() => write(null)); else write(null);
     if (!kids) N.extra('sources.json').then(function (S) { N.sources = S; N.$$('[data-src]', el).forEach(a => { const s = S[+a.dataset.src]; a.textContent = s[0]; a.href = s[1]; }); }).catch(() => 0);
@@ -111,15 +112,6 @@
     $('.cmp').addEventListener('click', () => { const c = N.state.compare || []; N.state.compare = c[0] && c[0] !== id && !c[1] ? [c[0], id] : [id, mates[0] ? mates[0].i : '']; N.go('compare'); });
     N.$$('[data-ev]', el).forEach(a => a.addEventListener('click', () => { N.state.event = a.dataset.ev; }));
     if ($('.copy')) $('.copy').addEventListener('click', () => N.copy('“' + name + '.” +234pedia encyclopedia, first edition, December 2026. Read on ' + N.fmt(N.today) + '.', 'Citation copied'));
-    const aloud = $('.read-out');
-    if (aloud) aloud.addEventListener('click', function () {
-      if (speechSynthesis.speaking) { speechSynthesis.cancel(); this.textContent = 'Read to me'; return; }
-      const say = new SpeechSynthesisUtterance(name + '. ' + story.textContent);
-      say.rate = 0.92; say.onend = say.onerror = () => { this.textContent = 'Read to me'; };
-      speechSynthesis.speak(say); this.textContent = 'Stop reading';
-      setTimeout(() => { if (!speechSynthesis.speaking) { this.textContent = 'Read to me'; N.say('This device has no reading voice'); } }, 700);
-    });
-    return () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
   };
 
   /* ---------- two people side by side ---------- */
@@ -137,7 +129,7 @@
         box.hidden = !input.value.trim(); input.setAttribute('aria-expanded', !box.hidden); N.faces(box);
       });
       box.addEventListener('click', e => { const h = e.target.closest('.hit'); if (h) { e.preventDefault(); choose(list[+h.dataset.n].p); } });
-      input.form.addEventListener('submit', e => { e.preventDefault(); if (list[0]) choose(list[0].p); });
+      N.sent(input.form, () => { if (list[0]) choose(list[0].p); });
     });
     if (!a || !b) return;
     const ax = axis(a.t.concat(b.t)), both = N.$('.body', el);

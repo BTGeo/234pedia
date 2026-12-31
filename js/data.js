@@ -25,6 +25,8 @@
     return (day ? day + ' ' : '') + MONTHS[m - 1] + ' ' + y;
   };
   N.year = d => (d === 'now' ? now.getFullYear() : d ? Number(d.slice(0, 4)) : null);
+  /** the years of a period: "1999 to 2010", "2010 to present" */
+  N.years = e => N.year(e.a) + ' to ' + (e.b === 'now' ? 'present' : N.year(e.b));
   /** "1999 to 2003", "since 2023" */
   N.span = function (a, b, full) {
     const f = full ? N.fmt : d => String(N.year(d));
@@ -47,7 +49,7 @@
 
   /* ---------- text helpers ---------- */
   N.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  N.plain = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’‘]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  N.plain = s => (/[^\x00-\x7f]/.test(s = String(s)) ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : s).toLowerCase().replace(/['’‘]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   N.slug = s => N.plain(s).replace(/ /g, '-');
   /** a number from 0 up to n, always the same for the same word */
   N.seed = function (word) {

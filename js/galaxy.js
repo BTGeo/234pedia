@@ -361,7 +361,7 @@
     const add = (d, c, id, cls) => paths.push('<path' + (id ? ' data-e="' + id + '"' : '') + ' class="' + cls + '"' + (cls ? '' : ' pathLength="1"') + ' style="stroke:' + c + ';--n:' + paths.length + '" d="' + d + '"/>'), r = Math.round;
     let stem = o.bottom - b.top + 4;
     N.$$('.mm-g', map).forEach(function (sec) {
-      const c = N.cats[+sec.dataset.k].c, dots = N.$$('.orb', sec); let y = 0;
+      const c = sec.dataset.k ? N.cats[+sec.dataset.k].c : 'var(--thread)', dots = N.$$('.orb', sec); let y = 0;
       dots.forEach(function (d) {
         const q = d.getBoundingClientRect(), a = d.closest('a'), cls = a.parentNode.classList.contains('q') ? 'q' : ''; y = q.top + q.height / 2 - b.top;
         if (two) { const x = q.left - b.left > cx ? q.left - b.left : q.right - b.left, dx = x - cx; add('M' + r(cx) + ' ' + r(cy) + 'C' + [cx + dx * 0.55, cy, x - dx * 0.42, y, x, y].map(r).join(' '), c, a.dataset.e, cls); }
@@ -372,10 +372,14 @@
     wires.innerHTML = paths.join(''); map.classList.toggle('grow', !!first && !calm());
   };
 
-  /** the same map for the first page: Nigeria in the middle, and an arm for each of the nine categories. Phones get nine buttons */
+  /** draws the wires of a map, and draws them anew whenever it gets another size */
+  N.wired = function (map) { N.wires(map, false); if ('ResizeObserver' in window) new ResizeObserver(() => { if (map.isConnected) N.wires(map, false); }).observe(map); };
+
+  /** the galaxy as a part of the page of People and places: Nigeria in the middle, and an arm for each of the nine categories. Phones get nine buttons */
   N.menuMap = function (kids) {
     const arm = (c, k) => '<section class="mm-g" style="--c:' + c.c + '" data-k="' + k + '"><ul><li><a href="#galaxy-' + c.i + '" data-e="' + k + '"><span class="orb">' + N.motif(k) + '</span><span class="say"><b>' + c.n + '</b><small>' + esc(kids ? c.k : c.s) + '</small></span></a></li></ul></section>', arms = N.cats.map(arm);
-    return '<div class="mm root fan"><svg class="mm-wires" aria-hidden="true"></svg><a class="mm-mid" href="#galaxy" aria-label="Nigeria: enter the galaxy"><span class="orb">' + N.motif(0) + '</span><span class="mm-name"><b>Nigeria</b></span></a><div class="mm-col l">' + arms.slice(4).join('') + '</div><div class="mm-col r">' + arms.slice(0, 4).join('') + '</div></div>' +
+    return '<header><div><h2>' + (kids ? 'How it is all connected' : 'The Nigerian mind map') + '</h2><p>' + (kids ? 'People, companies, countries and deals are all joined together. Pick a branch and follow it.' : 'Who and what has held power in Nigeria, and how it is all connected. Follow a branch, or enter the galaxy and see every star at once.') + '</p></div><p class="gx-go"><a class="btn main" href="#galaxy">Enter the galaxy</a><a class="btn" href="#galaxy-religion">' + N.themeMark(0) + 'Theme: religion</a></p></header>' +
+      '<div class="mm root fan"><svg class="mm-wires" aria-hidden="true"></svg><a class="mm-mid" href="#galaxy" aria-label="Nigeria: enter the galaxy"><span class="orb">' + N.motif(0) + '</span><span class="mm-name"><b>Nigeria</b></span></a><div class="mm-col l">' + arms.slice(4).join('') + '</div><div class="mm-col r">' + arms.slice(0, 4).join('') + '</div></div>' +
       '<nav class="gx-cats" aria-label="The nine categories">' + catList(-1) + '</nav>';
   };
 

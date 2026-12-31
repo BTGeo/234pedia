@@ -6,7 +6,7 @@
   const N = window.Nigeriana, root = document.documentElement, main = document.getElementById('main'), button = document.querySelector('.back-btn');
   const KEY = 'nigeriana-way', alone = window.top === window, narrow = w => w <= 760;
   /* orders for the page that comes next; they do not belong to the page that gave them */
-  const ORDERS = ['event', 'word', 'hypart'];
+  const ORDERS = ['event', 'word', 'seek', 'nat'];
   let way = [], at = -1, aim = -1, asked = null, link = null, old = null, show = null, spot = 0, turn = 0, begun = 0;
   N.memo = {};
 
@@ -32,7 +32,7 @@
     const e = way[at], h = N.$('h1', main), menu = N.$('.hy-nav > details', main);
     if (!e) return;
     const door = N.nav.find(x => x[0] === e.i);
-    e.t = e.i === 'home' ? '' : door ? door[1] : h ? h.textContent.trim() + (/^(star|galaxy)-/.test(e.i) ? ', in the galaxy' : '') : '';
+    e.t = e.i === 'home' ? '' : door ? door[3] || door[1] : h ? h.textContent.trim() + (/^(star|galaxy)-/.test(e.i) ? ', in the galaxy' : '') : '';
     Object.assign(e, { y: Math.round(scrollY), h: root.scrollHeight, w: innerWidth, kids: N.kids(), open: N.$$('details', main).map(d => +d.open), menu: menu ? menu.scrollTop : 0 });
   }
 
@@ -83,7 +83,7 @@
       const a = !stay && e.a ? links(e.a.go)[e.a.nth] : null, h = root.scrollHeight, most = Math.max(0, h - innerHeight), like = same && Math.abs(h - e.h) < 3;
       /* a page of the same length that stands elsewhere now was moved by the reader, with the scroll bar */
       if (t > 120 && h === tall && Math.abs(scrollY - last) > 2) return;
-      if (a && [main, document.body, null].includes(document.activeElement)) a.focus({ preventScroll: true });
+      if (a && [main, N.$('h1', main), document.body, null].includes(document.activeElement)) a.focus({ preventScroll: true });
       const y = like || !a || e.a.top === null ? (same ? e.y : e.y * h / e.h) : scrollY + a.getBoundingClientRect().top - e.a.top, to = Math.max(0, Math.min(most, Math.round(y)));
       calm = h === tall && Math.abs(scrollY - to) < 2 ? calm + 1 : 0; tall = h;
       if (!calm) scrollTo(0, to);

@@ -148,8 +148,7 @@
     const kids = N.kids(), asm = N.asms[id], A = N.num(asm.a), B = N.num(asm.b), open = B > N.num(N.today);
     const st = N.state.hall = N.state.hall || { house: 'senate', by: 'zone', part: 1, only: '' };
     const both = id === '10', inside = t => t.A != null && t.B != null && Math.min(t.B, B) - Math.max(t.A, A) > 0.02;
-    if (!both) st.house = 'senate';
-    const TIP = matchMedia('(hover: hover)').matches ? 'Point at a seat and its holder comes to the middle.' : 'Press a seat to see who holds it.';
+    const TIP = matchMedia('(hover: hover)').matches ? 'Point at a seat and its holder comes to the middle. Click to keep that person there, and click again to let go.' : 'Press a seat to see who holds it.';
     const SAY = id === 'second' ? (kids ? 'Every state sent five senators. ' : 'Every state had five senators, big or small. ') + 'The names are those of the Senate of 1979 to 1983. ' :
       open ? (kids ? 'Every state sends three senators, and the capital sends one. ' : 'Every state has three senators, big or small, and the capital territory has one. ') + 'The names are those of today. ' :
         (kids ? 'Every state sent three senators, and the capital sent one. ' : 'Every state had three senators, big or small, and the capital territory had one. ') + 'Each seat has the name of the person who held it last in this Assembly. ';
@@ -159,7 +158,7 @@
     box.innerHTML = '<div class="h-tools">' + (both ? pick('house', [['senate', 'Senate <span class="num">109</span>'], ['reps', 'House of Representatives <span class="num">360</span>']], 'Which house') : '') + pick('by', [['zone', 'By state'], ['party', 'By party']], 'Order of the seats') +
       '<label class="h-state">Show one state <select></select></label></div><p class="h-say"></p><div class="h-hall"></div><div class="h-more"></div><div class="h-card" hidden></div><div class="h-one"></div><ul class="legend h-legend"></ul><p class="soft small h-note"></p>' + (both ? '<details class="h-all"><summary>All the names as a list</summary><div></div></details>' : '');
     const $ = s => N.$(s, box), hall = $('.h-hall'), more = $('.h-more'), card = $('.h-card'), all = $('.h-all');
-    const reps = () => st.house === 'reps', chief = o => N.offices[o].t.filter(inside).pop();
+    const reps = () => both && st.house === 'reps', chief = o => N.offices[o].t.filter(inside).pop();
     const byState = l => l.slice().sort((x, y) => (x.sn < y.sn ? -1 : x.sn > y.sn ? 1 : x.j < y.j ? -1 : 1));
     function tally(list) {
       const c = {};
@@ -256,7 +255,7 @@
     /** the person on a seat steps to the middle of the hall, or onto a card at the foot of a phone */
     function meet(i, h) {
       const s = seats[i], p = s.p && N.byId[s.p], now = s.all && s.all[s.all.length - 1], old = (s.all || []).slice(0, s.gone ? undefined : -1);
-      N.$$('.seat', box).forEach(x => { x.classList.toggle('same', seats[x.dataset.i].s === s.s); x.classList.toggle('here', +x.dataset.i === i); });
+      N.$$('.seat', box).forEach(x => { x.classList.toggle('same', seats[x.dataset.i].s === s.s); x.classList.toggle('here', +x.dataset.i === i); x.classList.toggle('kept', +x.dataset.i === kept); });
       const name = '<b>' + (s.gone ? 'Empty seat' : esc(s.n)) + '</b>', head = p ? '<a href="#p-' + p.i + '">' + N.face(p) + name + '</a>' : name;
       const seat = esc(s.j) + (s.rep ? ', ' + (s.s === 'fct' ? 'Abuja' : esc(s.sn)) : ''), party = s.gone ? '' : '<i class="' + tone(s.y) + '"></i>' + esc(s.y) + (now ? ', ' + N.span(now.a, now.b) : '');
       const before = s.note ? esc(s.note) : old.length ? 'before: ' + old.map(t => esc(N.byId[t.p].n.replace(/ \(.*\)/, ''))).join(', ') : '';
@@ -267,11 +266,13 @@
     }
     function drop() {
       kept = -1; card.hidden = true; halls.forEach(h => { if (h.named) rest(h); });
-      N.$$('.seat', box).forEach(x => x.classList.remove('same', 'here'));
+      N.$$('.seat', box).forEach(x => x.classList.remove('same', 'here', 'kept'));
     }
+    /** after a click the other seats can still be pointed at; the person who was clicked comes back when the pointer reaches the middle or leaves the hall */
+    function back() { if (!N.$('.seat.here.kept', box)) meet(kept, halls[halls.length - 1]); }
     const seatOf = e => (e.target.closest ? e.target.closest('[role=button].seat') : null), hallOf = g => halls.find(h => h.chair.parentNode.contains(g));
-    box.addEventListener('pointerover', function (e) { const g = seatOf(e); if (g && kept < 0 && e.pointerType === 'mouse') meet(+g.dataset.i, hallOf(g)); });
-    box.addEventListener('pointerout', function (e) { if (kept < 0 && e.pointerType === 'mouse' && seatOf(e) && !(e.relatedTarget && box.contains(e.relatedTarget) && e.relatedTarget.closest('.h-floor'))) drop(); });
+    box.addEventListener('pointerover', function (e) { const g = seatOf(e); if (e.pointerType !== 'mouse') return; if (g) meet(+g.dataset.i, hallOf(g)); else if (kept >= 0 && e.target.closest('.well, .h-chair')) back(); });
+    box.addEventListener('pointerout', function (e) { if (e.pointerType === 'mouse' && e.target.closest('.h-floor') && !(e.relatedTarget && box.contains(e.relatedTarget) && e.relatedTarget.closest('.h-floor'))) { if (kept >= 0) back(); else drop(); } });
     box.addEventListener('click', function (e) {
       const g = seatOf(e), b = e.target.closest('[data-house],[data-by],[data-b],.h-shut');
       if (g) { const i = +g.dataset.i; if (kept === i) drop(); else { kept = i; meet(i, hallOf(g)); } return; }
@@ -306,5 +307,36 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!dead && seats.length) show(); });
     if ('ResizeObserver' in window) { eye = new ResizeObserver(() => { const w = box.clientWidth; if (w && w !== last) { last = w; if (seats.length) show(); } }); eye.observe(box); }
     return () => { memo.seat = kept; dead = true; if (eye) eye.disconnect(); };
+  };
+
+  /** the hall with a menu above it: the reader takes any Assembly, or steps to the one before or after, and the hall changes in its place */
+  N.halls = function (box, head) {
+    const memo = N.memo, kids = N.kids(), l = N.world.asms, span = a => N.span(a.a, a.b);
+    let at = l.findIndex(a => a.i === memo.asm), stop = null;
+    if (at < 0) at = l.length - 1;
+    const step = (d, name, path) => '<button type="button" data-step="' + d + '" aria-label="' + name + '" title="' + name + '"><svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>';
+    box.innerHTML = '<div class="h-asm" role="group" aria-label="Which Assembly">' + step(-1, 'The Assembly before', 'M10 2 2 10l8 8') + '<select aria-label="Assembly in the hall">' + l.map((a, i) => '<option value="' + i + '">' + esc(a.t) + ', ' + span(a) + '</option>').reverse().join('') + '</select>' + step(1, 'The Assembly after', 'M2 2l8 8-8 8') + '</div><p class="h-about" aria-live="polite"></p><div></div>';
+    const menu = N.$('select', box), steps = N.$$('[data-step]', box);
+    function show() {
+      const a = l[at], now = N.num(a.b) > N.num(N.today), room = document.createElement('div'); room.className = 'hall';
+      menu.value = at; steps.forEach(b => b.setAttribute('aria-disabled', !l[at + +b.dataset.step]));
+      head.textContent = now ? 'Who sits where' : 'Who sat where';
+      N.$('.h-about', box).innerHTML = '<a href="#a-' + a.i + '">' + (kids ? 'Read about the ' : 'More about the ') + esc(a.t) + '</a>' + (now || a.i === 'first' ? '' : '. ' + (kids ? 'This hall shows the Senate. We do not have the names of its House of Representatives yet.' : 'This hall shows the Senate. The names of its House of Representatives are still to come.'));
+      box.lastChild.replaceWith(room);  /* a new box each time, so that nothing of the hall before goes on listening */
+      if (a.i === 'first') {
+        const n = new Set(N.terms.filter(t => t.o === 'sen' && (t.q || []).includes(a.i)).map(t => t.p)).size;
+        room.innerHTML = '<p class="h-say">' + (kids ? 'This Senate had 44 members, but we have found only ' + n + ' of their names. So there is no hall to show yet.' : 'This Senate had 44 members, and only ' + n + ' of them are on record here so far. That is too few for a hall.') + '</p>';
+        stop = null;
+      } else stop = N.hall(room, a.i);
+    }
+    function turn(i) {
+      if (!l[i] || i === at) return;
+      if (stop) stop();
+      at = i; memo.asm = l[i].i; memo.seat = -1; show();
+    }
+    menu.addEventListener('change', () => turn(+menu.value));
+    steps.forEach(b => b.addEventListener('click', () => turn(at + +b.dataset.step)));
+    show();
+    return () => { if (stop) stop(); };
   };
 })();

@@ -10,27 +10,21 @@
   N.tours = [
     { i: 'pyramids', t: 'The groundnut pyramids', p: 'Kano', w: 'about 1965', ready: 1, near: ['kano', '1960-1966'],
       d: 'Between pyramids of thousands of sacks, past the men who stack them, and up to the top of a half-built one.', k: 'Pyramids made of sacks full of groundnuts! Climb one and look for the train.',
-      band: 'The newest one leads to Kano in about 1965, between pyramids of thousands of sacks.', kidsBand: 'The newest place is Kano, with its pyramids of groundnuts.', go: 'Visit the groundnut pyramids',
       find: 'groundnut peanut pyramid sacks dantata dapge khapra beetle railway marketing board lorry clerk dala 3d walk' },
     { i: 'bunker', t: 'The bunker of Biafra', p: 'Umuahia', w: 'October 1968', ready: 1, near: ['abia', '1967-1970'],
       d: 'Through a little green house in a garden, down 43 steps, and into the rooms where a part of Biafra’s government worked under the ground.', k: 'A secret place under a garden, from the time of the war. Find the way in and go down the stairs!',
-      band: 'The newest one goes down under a garden in Umuahia, into the bunker of Biafra, on an evening in October 1968.', kidsBand: 'The newest place is a secret one: the bunker under a garden in Umuahia.', go: 'Visit the bunker',
       find: 'ojukwu bunker umuahia underground subterranean office government okpara mbanefo onyemelukwe war museum tunnel stairs meeting room cell safe 3d walk' },
     { i: 'uli', t: 'Uli airstrip at night', p: 'Uli', w: 'April 1969', ready: 1, near: ['anambra', '1967-1970'],
       d: 'A road that became the airport of Biafra. Planes land in the dark, and the lamps burn for a few seconds only.', k: 'Planes with food land on a road, in the dark. Wait beside the lamps and watch one land!',
-      band: 'The newest one leads to a road near Uli on a night in April 1969, where planes with food land in the dark.', kidsBand: 'The newest place is an airport on a road, at night.', go: 'Visit Uli at night',
       find: 'airstrip airport annabelle biafra airlift relief planes joint church aid caritas red cross dc-7 constellation c-97 runway sao tome stockfish salt bofors intruder kwashiorkor children gabon august martin graves 3d walk' },
     { i: 'independence', t: 'Independence night', p: 'Race Course, Lagos', w: '30 September 1960', ready: 1, near: ['lagos', '1960-1966'],
       d: 'Soldiers march under searchlights, a princess looks on, and at midnight the lights go out. When they come back, a new flag is flying.', k: 'It is midnight! The lights go out, and Nigeria gets its own flag. Watch it go up!',
-      band: 'The newest one leads to the Race Course of Lagos on the night of 30 September 1960, where Nigeria becomes independent.', kidsBand: 'The newest place is Lagos in 1960, on the night when Nigeria became free.', go: 'Visit Independence night',
       find: 'independence night midnight flag union jack race course lagos princess alexandra robertson balewa awolowo ejoor akinkunmi tafawa balewa square tattoo anthem we hail thee fireworks 1 october 1960 highlife olaiya bbc hudson 3d walk' },
     { i: 'durbar', t: 'The Grand Durbar', p: 'Kaduna', w: 'February 1977', ready: 1, near: ['kaduna', '1970-1979'],
       d: 'Horses in quilts, camels, long trumpets and riders who charge at full speed, all for the guests of FESTAC. The tour also asks what it cost, and who had invented it.', k: 'Horses in colourful quilts, camels and riders with swords. Stand still when they race towards you!',
-      band: 'The newest one leads to Kaduna in February 1977, where riders and camels from the whole North pass by the guests of FESTAC.', kidsBand: 'The newest place is a huge show of horses and camels in 1977.', go: 'Visit the Grand Durbar',
       find: 'durbar horses camels riders kaduna festac 1977 obasanjo emir sultan sokoto kano borno katsina umbrella kakaki trumpet dogarai guards quilted armour race course murtala square lugard jahi charge salute cavalry fela soyinka cost 3d walk' },
     { i: 'theatre', t: 'The National Theatre', p: 'Iganmu, Lagos', w: 'January 1977', ready: 1, near: ['lagos', '1970-1979'],
       d: 'An evening of FESTAC in the house that looks like a general’s hat: the lobby of carved wood, the great hall with a play on its stage, the talks, the films and the coloured glass. The tour also tells what it cost, who was against it and how it fell into decay.', k: 'A building that looks like the hat of a general! Inside, seven hunters walk to a magic mountain.',
-      band: 'The newest one leads to Lagos in January 1977, through the halls of the National Theatre on an evening of FESTAC.', kidsBand: 'The newest place is a giant theatre that looks like a hat.', go: 'Visit the National Theatre',
       find: 'national theatre arts iganmu lagos festac 1977 general hat emokpae grillo fakeye osunde idia mask benin british museum alufa queen amina ekanem langbodo ogunyemi adelugba colloquium cinema stained glass carved panels varna bulgaria technoexportstroy cost squandermania wole soyinka centre obasanjo gowon yerima 3d walk' }
   ];
   const link = t => 'tour-' + t.i, where = t => t.p + ', ' + t.w, still = (t, large) => '<img src="' + N.photo({ i: 'tour-' + t.i }, large) + '" alt="" width="' + (large ? 1440 : 720) + '" height="' + (large ? 810 : 405) + '"' + (large ? '' : ' loading="lazy"') + '>';
@@ -39,12 +33,6 @@
   N.tourLinks = function (place) {
     const kids = N.kids(), all = N.tours.filter(t => t.ready && t.near.includes(place));
     return all.map(t => '<a class="tr-link" href="#' + link(t) + '">' + still(t) + '<span><small>' + (kids ? 'Walk around in it' : 'Virtual tour') + '</small><b>' + esc(t.t) + '</b><small>' + esc(where(t)) + '</small></span></a>').join('');
-  };
-
-  /** the newest tour, for the first page */
-  N.tourBand = function (kids) {
-    const t = N.tours.filter(x => x.ready).pop();
-    return '<a class="tr-shot" href="#' + link(t) + '">' + still(t) + '</a><div><h2>' + (kids ? 'Walk around in the past' : 'Walk through the past') + '</h2><p>' + (kids ? 'Step into a picture and look around. ' + t.kidsBand : 'Virtual tours rebuild places of Nigerian history, so that you can walk about in them. ' + t.band) + '</p><p class="tr-to"><a class="btn main" href="#' + link(t) + '">' + t.go + '</a><a class="btn" href="#tours">All tours</a></p></div>';
   };
 
   N.pages.tours = function (el) {
@@ -105,9 +93,9 @@
     function tell(i) {
       const s = D.stops[i], pic = s && D.photos.find(p => p.n === i);
       stage.classList.toggle('on', !!S);
-      story.innerHTML = s ? '<p class="tr-n num">Stop ' + (i + 1) + ' of ' + n + '</p><h2>' + esc(s.t) + '</h2>' + text(s) + guess(s) + (kids ? '' : '<p class="tr-from">From: ' + from(s.r) + '</p>') + (pic ? figure(pic) : '')
+      story.dataset.at = i; story.innerHTML = s ? '<p class="tr-n num">Stop ' + (i + 1) + ' of ' + n + '</p><h2>' + esc(s.t) + '</h2>' + N.voice.stopButton(i) + text(s) + guess(s) + (kids ? '' : '<p class="tr-from">From: ' + from(s.r) + '</p>') + (pic ? figure(pic) : '')
         : '<h2>How to walk</h2><ul class="tr-how"><li><b>Look around:</b> drag the picture' + (thumb ? ' with one finger' : '') + '.</li><li><b>Walk:</b> press a place on the ground' + (thumb ? ', or use the round pad' : ', or use the arrow keys') + '.</li><li><b>Read:</b> press a name in the picture, or “Next”.</li></ul><p class="soft">' + (kids ? 'Take your time. Nothing can go wrong here.' : 'The picture is drawn on your own device. If it is slow, it makes itself simpler.') + '</p>';
-      story.scrollTop = 0; count.innerHTML = s ? '<b>' + (i + 1) + '</b> of ' + n : '';
+      N.voice.atStop(i); story.scrollTop = 0; count.innerHTML = s ? '<b>' + (i + 1) + '</b> of ' + n : '';
       ways[0].disabled = !(i > 0); ways[1].disabled = i >= n - 1;
       list.forEach((b, k) => { b.classList.toggle('now', k === i); b.classList.toggle('seen', !!(memo.walk && memo.walk.seen && memo.walk.seen[k])); if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     }
