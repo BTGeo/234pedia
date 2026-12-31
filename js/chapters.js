@@ -182,7 +182,7 @@
         (next ? '<a class="on" href="#h-' + next.i + '"><small>Next, chapter ' + (n + 2) + '</small><b>' + esc(next.t) + '</b></a>' : '<a class="on" href="#h-who"><small>That was the last chapter</small><b>See who was who</b></a>') + '</nav>';
       box.insertAdjacentHTML('beforeend', '<aside class="hy-side"><section class="hy-map"><h2>Where it happened</h2><div class="map"></div><p class="small soft"></p></section>' + (who.length ? '<section class="hy-folk"><h2>People in this chapter</h2>' +
         (kids ? '<ul class="chips">' + who.map(w => '<li>' + link(goal(w), esc(w.n)) + '</li>').join('') + '</ul>' : '<ul>' + who.map(w => '<li>' + link(goal(w), esc(w.n)) + ' <span>' + N.rich(w.r) + '</span></li>').join('') + '</ul>') + '</section>' : '') +
-        (X.g.length ? '<section class="hy-folk hy-stars"><h2>In the galaxy</h2><ul class="chips">' + X.g.map(s => '<li>' + link('star-' + s[0], N.motif(s[2]) + esc(s[1])) + '</li>').join('') + '</ul></section>' : '') + '</aside>');
+        (X.g.length ? '<section class="hy-folk hy-stars"><h2>In the galaxy</h2><ul class="chips">' + X.g.map(s => '<li>' + link('star-' + s[0], N.motif(s[2]) + esc(s[1])) + '</li>').join('') + '</ul></section>' : '') + (c.u && c.u.length ? '<section class="hy-folk"><h2>' + (kids ? 'Where it was' : 'In the states of today') + '</h2><ul class="chips">' + c.u.map(u => '<li><a href="#s-' + u + '">' + esc(u === 'fct' ? 'Abuja' : N.places[u].n) + '</a></li>').join('') + '</ul></section>' : '') + '</aside>');
       chapterMap(N.$('.hy-map', box), D, X, () => gone);
       N.pictures(box, 'h-' + c.i);
       const show = function (i, look, still) {

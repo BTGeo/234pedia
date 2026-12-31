@@ -72,6 +72,7 @@
     ${mates.length ? '<h2>' + (kids ? 'Worked with' : 'Served alongside') + '</h2>' + N.chips(mates.slice(0, kids ? 6 : 14)) : ''}
     ${school ? '<h2>Also at ' + esc(N.school(school[0])) + '</h2>' + N.chips(school[1].slice(0, 10)) : ''}
     ${town.length ? '<h2>Also born in ' + esc(p.bp) + '</h2>' + N.chips(town.slice(0, 10)) : ''}
+    ${N.stoodIn(id, kids)}
     ${N.casesFor(id)}
     ${events.length ? '<h2>In the timeline</h2><ul>' + events.map(e => '<li>' + N.fmt(e.d) + ': <a href="#timeline" data-ev="' + e.d + '">' + esc(e.t) + '</a></li>').join('') + '</ul>' : ''}
     ${N.told.person(id).length ? '<h2>' + (kids ? 'In the story from 1914 to 1970' : 'In the history from 1914 to the Biafran war') + '</h2>' + N.told.chips(N.told.person(id)) : ''}
@@ -139,6 +140,7 @@
     const common = [], link = (i, t) => '<a href="#' + i + '">' + esc(t) + '</a>';
     a.t.forEach(x => b.t.forEach(function (y) {
       if (N.post(x) === N.post(y) && !common.some(c => c.k === N.post(x))) common.push({ k: N.post(x), h: 'Both held the same post: ' + esc(x.l) + (x.l === y.l ? '' : ' and ' + esc(y.l)) + '.' });
+      if (/^(cjn|jsc)$/.test(x.o) && /^(cjn|jsc)$/.test(y.o) && N.overlap(x, y) > 0.03 && !common.some(c => c.k === 'court')) common.push({ k: 'court', h: 'They sat together on the ' + link('o-supreme-court', 'Supreme Court') + '.' });
       (x.g || []).filter(g => (y.g || []).includes(g) && N.overlap(x, y) > 0.03).forEach(g => { if (!common.some(c => c.k === g)) common.push({ k: g, h: 'They sat together in the ' + link('g-' + g, N.govs[g].t) + '.' }); });
       (x.q || []).filter(q => (y.q || []).includes(q) && N.overlap(x, y) > 0.03).forEach(q => { if (!common.some(c => c.k === 'q' + q)) common.push({ k: 'q' + q, h: 'They sat together in the Senate: ' + link('a-' + q, N.asms[q].t) + '.' }); });
     }));

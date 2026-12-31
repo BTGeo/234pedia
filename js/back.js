@@ -6,7 +6,7 @@
   const N = window.Nigeriana, root = document.documentElement, main = document.getElementById('main'), button = document.querySelector('.back-btn');
   const KEY = 'nigeriana-way', alone = window.top === window, narrow = w => w <= 760;
   /* orders for the page that comes next; they do not belong to the page that gave them */
-  const ORDERS = ['event', 'word', 'seek', 'nat'];
+  const ORDERS = ['event', 'word', 'seek', 'nat', 'dict'];
   let way = [], at = -1, aim = -1, asked = null, link = null, old = null, show = null, spot = 0, turn = 0, begun = 0;
   N.memo = {};
 

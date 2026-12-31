@@ -1,4 +1,4 @@
-/* Writes the articles. 219 people have a biography written by hand (data/stories.json).
+/* Writes the articles. 286 people have a biography written by hand (data/stories.json).
    For everyone else a short entry is put together here from the facts in the data, and it says so. */
 (function () {
   'use strict';
@@ -86,6 +86,16 @@
       case 'navy': return kids ? 'This officer leads all the sailors and ships of the navy.' : 'Commands the navy, under the Chief of Defence Staff and the President.';
       case 'air': return kids ? 'This officer leads all the pilots and planes of the air force.' : 'Commands the air force, under the Chief of Defence Staff and the President.';
       case 'police': return kids ? 'The Inspector-General leads the police of Nigeria.' : 'Commands the federal police. Named by the President. Since a change of the constitution in December 2026 the states may have their own police too.';
+      case 'cos': return kids ? 'The Chief of Staff runs the office of the President.' : 'Runs the President’s office and decides who gets in. Named by the President alone; the constitution does not mention the post.';
+      case 'sgf': return kids ? 'The Secretary to the Government writes down what the ministers decide and helps to get it done.' : 'Prepares the meetings of the cabinet and follows up what it decides. Named by the President.';
+      case 'nsa': return kids ? 'The security adviser tells the President about dangers to the country.' : 'Advises the President on threats to the country and brings the army, the police and the secret services together. Named by the President alone.';
+      case 'hos': return kids ? 'The Head of the Civil Service leads the people who work in the offices of the government.' : 'Leads the officials of the federal ministries, who stay when governments change. Named by the President.';
+      case 'cjn': return kids ? 'The Chief Justice is the head of all the judges.' : 'Leads the Supreme Court and the council that names and disciplines judges. Appointed by the President with the agreement of the Senate, until the age of 70.';
+      case 'jsc': return kids ? 'The judges of the Supreme Court have the last word when people quarrel about the law.' : 'Sits on the highest court of the country, whose word is final. Appointed by the President with the agreement of the Senate, until the age of 70.';
+      case 'pca': return kids ? 'This judge leads the court that looks again at cases when somebody thinks that the first judge was wrong.' : 'Leads the court just below the Supreme Court, and picks the judges who hear the cases about elections.';
+      case 'fhc': return kids ? 'This judge leads the court for cases about taxes, oil, banks and the government.' : 'Leads the court that judges cases in which the federal government has a part, among them most corruption trials.';
+      case 'nic': return kids ? 'This judge leads the court for quarrels between workers and their bosses.' : 'Leads the court for quarrels between workers and employers, the government among them.';
+      case 'regmin': return kids ? 'Before 1966 each region had its own ministers for schools, farms and hospitals.' : 'A member of the government of one region, under its premier. The regions ran their own schools, farms and hospitals until the army took over in January 1966.';
       case 'sen': return kids ? "Senators help to make the country's laws." : 'Sits in the Senate, the upper house of the National Assembly. Today each state has three senators and Abuja has one.';
     }
     return '';
@@ -96,7 +106,7 @@
   /* officers who ran states were called governors at first, and administrators in the new states of 1991 and everywhere from 1993 to 1999 */
   const milTitle = t => (/Administrator/.test(t.l) ? 'military administrator' : 'military governor');
   const COUPS = [['1966-01-15', 'the army took over the country'], ['1983-12-31', 'the army removed the elected government'], ['1993-11-17', 'General Abacha dissolved the elected bodies']];
-  const cutShort = t => (t.b && t.b !== 'now' && !isMil(t) && !N.isChief(t) && t.o !== 'min' ? (COUPS.find(c => Math.abs(N.num(c[0]) - N.num(t.b)) < 0.05 && t.b.length >= 7) || [])[1] : null);
+  const cutShort = t => (t.b && t.b !== 'now' && !isMil(t) && !N.isChief(t) && !N.isAide(t) && !N.isJudge(t) && t.o !== 'min' ? (COUPS.find(c => Math.abs(N.num(c[0]) - N.num(t.b)) < 0.05 && t.b.length >= 7) || [])[1] : null);
   const overlap = (x, y) => (x.A && x.B && y.A && y.B ? Math.min(x.B, y.B) - Math.max(x.A, y.A) : 0);
   N.overlap = overlap;
   const headAt = d => N.on(N.offices.leaders.t.filter(t => !/^(Governor-General|Acting Prime|Chairman)/.test(t.l) && !(t.p === 'nnamdi-azikiwe')), d)[0];
@@ -110,8 +120,11 @@
       if (t.o === 'gov' || t.o === 'depgov') (N.posts[(t.o === 'gov' ? 'depgov:' : 'gov:') + t.s] || []).forEach(x => overlap(t, x) > 0.03 && put(x, 30 + len(x)));
       if (t.o === 'sen') N.terms.forEach(x => x.o === 'sen' && x.s === t.s && x.j !== t.j && overlap(t, x) > 0.03 && put(x, 20 + len(x)));
       if (t.g) N.terms.forEach(x => x.g && x.g.some(g => t.g.includes(g)) && overlap(t, x) > 0.03 && put(x, (x.m === t.m ? 25 : 5) + len(x)));
-      if (t.o === 'min' || t.o === 'minst' || N.isChief(t)) { const h = headAt(Math.max(t.A || 0, (t.A + (t.B || t.A)) / 2)); if (h) put(h, 28); }
+      if (t.o === 'min' || t.o === 'minst' || N.isChief(t) || N.isAide(t)) { const h = headAt(Math.max(t.A || 0, (t.A + (t.B || t.A)) / 2)); if (h) put(h, 28); }
       if (t.o === 'head' || t.o === 'vice') N.terms.forEach(x => (x.o === 'head' || x.o === 'vice') && x.o !== t.o && overlap(t, x) > 0.03 && put(x, 60 + len(x)));
+      const bench = x => x.o === 'jsc' || x.o === 'cjn';
+      if (bench(t)) N.terms.forEach(x => bench(x) && overlap(t, x) > 0.03 && put(x, (x.o === 'cjn' ? 24 : 20) + len(x)));
+      if (t.o === 'regmin') N.terms.forEach(x => x.s === t.s && (x.o === 'regmin' || x.o === 'premier') && overlap(t, x) > 0.03 && put(x, (x.o === 'premier' ? 40 : 15) + len(x)));
       if (t.o === 'premier') N.terms.forEach(x => x.o === 'regov' && x.s === t.s && overlap(t, x) > 0.03 && put(x, 30 + len(x)));
     });
     return Object.keys(seen).map(i => [N.byId[i], seen[i]]).sort((a, b) => b[1] - a[1] || a[0].r - b[0].r).map(x => x[0]);
@@ -128,7 +141,7 @@
     return g;
   }
   const TIMES = ['', '', 'twice', 'three times', 'four times', 'five times'];
-  const ROLE = { sen: 'senator', gov: 'governor', depgov: 'deputy governor', min: 'minister', minst: 'minister', colreg: 'official', colgov: 'official', depsen: 'senator', depspk: 'Deputy Speaker', speaker: 'Speaker', cds: 'officer', army: 'officer', navy: 'officer', air: 'officer', police: 'police chief' };
+  const ROLE = { sen: 'senator', gov: 'governor', depgov: 'deputy governor', min: 'minister', minst: 'minister', colreg: 'official', colgov: 'official', depsen: 'senator', depspk: 'Deputy Speaker', speaker: 'Speaker', cds: 'officer', army: 'officer', navy: 'officer', air: 'officer', police: 'police chief', cos: 'Chief of Staff', sgf: 'secretary to the government', nsa: 'security adviser', hos: 'head of the civil service', cjn: 'judge', jsc: 'judge', pca: 'judge', fhc: 'judge', nic: 'judge', regmin: 'minister' };
   function lead(p) {
     const g = groups(p), job = p.jb && p.jb.length ? ', ' + N.list(p.jb.slice(0, 2).map((j, i) => (i ? j : an(j)))) + ',' : '';
     const once = p.d ? ' was ' : ' served as ';
@@ -219,6 +232,21 @@
       if (ran) out.push(ran + '.');
       const s = uniq((N.posts['min:' + t.m] || []).filter(x => overlap(x, t) > 0.04).map(person));
       out.push((i === 0 || !many ? 'A {{Minister of state|minister of state}} is a second minister in the same ministry. ' : '') + (s.length ? 'The senior minister was ' + (s.length > 1 ? 'first ' : '') + s.slice(0, 3).join(', then ') + '.' : ''));
+    } else if (N.isAide(t) || N.isJudge(t)) {
+      const g = N.list(uniq(list.flatMap(x => x.g || [])).filter(x => x !== 'col').map(x => 'the [[g-' + x + '|' + N.govs[x].t + ']]'));
+      if (ran) out.push(ran + (g ? ', in the time of ' + g : '') + '.');
+      else if (g) out.push('This was in the time of ' + g + '.');
+      if (t.o === 'jsc') {
+        const c = uniq(N.offices['chief-justices'].t.filter(x => x.p !== p.i && list.some(y => overlap(y, x) > 0.08)).map(person));
+        if (c.length) out.push('The [[o-chief-justices|Chief Justice]] in that time was ' + (c.length > 1 ? 'first ' : '') + c.slice(0, 5).join(', then ') + '.');
+      } else if (!many) out.push({ cos: 'The Chief of Staff runs the President’s office.', sgf: 'The Secretary prepares the meetings of the cabinet and follows up what it decides.', nsa: 'The adviser speaks to the President about threats to the country.', hos: 'The Head of the Civil Service leads the officials, who stay when governments change.', cjn: 'The Chief Justice leads the Supreme Court and the council that names judges.', pca: 'The Court of Appeal stands just below the Supreme Court.', fhc: 'This court judges cases in which the federal government has a part.', nic: 'This court judges quarrels between workers and employers.' }[t.o]);
+      if (ar) out.push(ar);
+    } else if (t.o === 'regmin') {
+      if (ran) out.push(ran + '.');
+      const pr = uniq((N.posts['premier:' + t.s] || []).filter(x => x.p !== p.i && list.some(y => overlap(y, x) > 0.05)).map(person));
+      if (i === 0 || t.s !== p.t[0].s) out.push('The [[s-' + t.s + '|' + place.n + ']] had a government of its own' + (pr.length ? ', and the premier was ' + (pr.length > 1 ? 'first ' : '') + pr.slice(0, 3).join(', then ') : '') + '.');
+      if (ar) out.push(ar);
+      if (cut) out.push('The post ended when ' + cut + '.');
     } else {
       if (ran) out.push(ran + '.');
       const e = { depsen: 'The Deputy President chairs the Senate when its President is away.', depspk: 'The Deputy Speaker chairs the House of Representatives when the Speaker is away.', colreg: 'Under British rule each part of the country had a British official in charge, who answered to the Governor in Lagos.', colgov: 'The Governor, sent from London, held the highest power in Nigeria until 1960.' }[t.o];
@@ -260,7 +288,7 @@
     else out.push(name + is + h.l + when + '.');
     if (h.o === 'min' || h.o === 'minst') out.push(N.ministry(h.m));
     out.push(N.explain(h, true));
-    const more = uniq(p.t.filter(t => t.o !== h.o && !(h.o === 'min' && t.o === 'minst')).map(t => ({ sen: 'a senator', gov: 'a governor', depgov: 'a deputy governor', min: 'a minister', minst: 'a minister of state' }[t.o])).filter(Boolean));
+    const more = uniq(p.t.filter(t => t.o !== h.o && !(h.o === 'min' && t.o === 'minst')).map(t => ({ sen: 'a senator', gov: 'a governor', depgov: 'a deputy governor', min: 'a minister', minst: 'a minister of state', regmin: 'a minister in the government of a region', jsc: 'a judge of the Supreme Court' }[t.o])).filter(Boolean));
     const bits = [];
     if (p.bp) bits.push('was born in ' + p.bp);
     if (p.jb && p.jb.length) bits.push((p.d ? 'worked as ' : 'has worked as ') + an(p.jb[0]));
@@ -290,7 +318,7 @@
     const t = p.t, open = t.filter(x => x.c === 0), one = t.filter(x => x.c === 1), rough = t.filter(x => x.d === 'e'), gone = t.filter(x => x.d === 'm' || (!x.a && !x.b)), notes = [];
     t.forEach(x => { if (x.k) notes.push(x.l + ': ' + x.k + '.'); });
     if (gone.length) notes.push(gone.length === 1 ? 'A date is missing for ' + gone[0].l + '.' : 'Dates are missing for ' + word(gone.length) + ' offices.');
-    if (rough.length) notes.push((rough.length === 1 ? 'The dates as ' + rough[0].l + ' are' : 'The dates of ' + word(rough.length) + ' offices are') + ' worked out from other dates, not stated by a source.');
+    if (rough.length) notes.push((rough.length === 1 ? 'The dates as ' + rough[0].l + ' are' : 'The dates of ' + word(rough.length) + ' offices are') + (rough.every(t => t.o === 'regmin') ? ' the years of the yearly lists. The day of the start or the end is not known.' : ' worked out from other dates, not stated by a source.'));
     if (p.b2) notes.push('Sources differ on the date of birth: ' + N.fmt(p.b) + ' or ' + N.fmt(p.b2) + '.');
     if (p.d2) notes.push('Sources differ on the date of death: ' + N.fmt(p.d) + ' or ' + N.fmt(p.d2) + '.');
     t.filter(x => x.w).forEach(x => notes.push('The source for ' + x.l + ' is a weak one.'));

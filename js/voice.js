@@ -6,11 +6,11 @@
   const N = window.Nigeriana, main = document.getElementById('main'), DEVICE = false, synth = DEVICE && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   /* the pages with something to listen to: articles, not menus, maps, games or lists of names */
-  const PAGES = /^(p|s|g|e|h|n|j|journalists|critics|coups|coup|cases|case|sector|words|about|tour)$/;
+  const PAGES = /^(p|s|g|e|h|n|j|journalists|critics|coups|coup|election|cases|case|sector|words|about|tour)$/;
   const mem = () => (N.store.voice = N.store.voice || {});
 
   /* ---------- what is read ---------- */
-  const SKIP = 'nav, button, form, input, select, textarea, svg, canvas, iframe, script, style, [hidden], [aria-hidden="true"], .vh, .crumb, .tools, .chips, .srcs, .cite, .cite + *, .pics, figure, .photo-by, .map, .hy-src, .hy-side, .side, .folk, .clothkey, .vo-line, .h-floor, .tr-stage, .tr-stops, .tr-from, .tr-src, .tr-on, .tr-photos, .credits, .srcbox, .gxsrc, .hy-no, .hy-with, .axis, .chain, .soft.small, p.small, ul.key, .keyline, .tl-more, .btn, .tr-link, .tr-to, label, thead, .hy-when span, .cp-chart, summary';
+  const SKIP = '.sh, nav, button, form, input, select, textarea, svg, canvas, iframe, script, style, [hidden], [aria-hidden="true"], .vh, .crumb, .tools, .chips, .srcs, .cite, .cite + *, .pics, figure, .photo-by, .map, .hy-src, .hy-side, .side, .folk, .clothkey, .vo-line, .h-floor, .tr-stage, .tr-stops, .tr-from, .tr-src, .tr-on, .tr-photos, .credits, .srcbox, .gxsrc, .hy-no, .hy-with, .axis, .chain, .soft.small, p.small, ul.key, .keyline, .tl-more, .btn, .tr-link, .tr-to, label, thead, .hy-when span, .cp-chart, summary';
   const INLINE = /^(inline|contents|ruby)/;
   /* a row of a table, the dates of an office or a place with its day: small pieces that are said in one breath, with a comma between them */
   const ROW = 'tr, li, .meta, .hy-at, .hy-when', LONG = 'p, h1, h2, h3, h4, ul, ol, div, table';

@@ -15,10 +15,10 @@
     { i: 'history', n: 'History', d: 'M3 0H21L12 12ZM12 12 21 24H3Z',
       s: 'What happened in Nigeria, who ruled, and who paid for it.', k: 'What happened long ago, and who was in charge.',
       g: [
-        { t: 'The story', v: ['history', ['h-war', 'The war on a map', 'The Biafran war, month by month: who held which land'], 'timeline', 'day', ['galaxy-time', 'Days that changed Nigeria', 'The events in the galaxy, and what they are connected with']] },
+        { t: 'The story', v: ['history', ['h-war', 'The war on a map', 'The Biafran war, month by month: who held which land'], 'timeline', 'day', ['states', 'The history of each state', 'Choose a state and read what happened there and who led it', 'Choose a state and read its part of the story'], ['galaxy-time', 'Days that changed Nigeria', 'The events in the galaxy, and what they are connected with']] },
         { t: 'Eight periods', page: 1, html: kids => N.periods(kids), draw: box => N.drawPeriods(box) },
         { t: 'Older than Nigeria', v: [['star-benin-kingdom', 'Kingdom of Benin', 'A great walled capital and famous workers in brass', 'Old and rich, and famous for its brass art'], ['star-oyo-empire', 'Oyo Empire', 'The largest state of the Yoruba, strong through its horsemen'], ['star-kanem-bornu', 'Kanem-Bornu Empire', 'More than a thousand years at Lake Chad'], ['star-sokoto-caliphate', 'Sokoto Caliphate', 'The largest state of West Africa in the 1800s'], ['star-nri-kingdom', 'Kingdom of Nri', 'An old Igbo kingdom, ruled by a priest who had no army'], ['star-aro-confederacy', 'Aro Confederacy', 'Traders and priests with an oracle, grown rich from the slave trade', 'Traders and priests. People came from far away to ask their oracle']] },
-        { t: 'Who ruled, and how', v: ['governments', ['o-leaders', 'Leaders of Nigeria', 'Everyone who led the country, in order'], 'coups', 'critics', 'journalists'] },
+        { t: 'Who ruled, and how', v: ['governments', ['o-leaders', 'Leaders of Nigeria', 'Everyone who led the country, in order'], 'elections', 'coups', 'critics', 'journalists'] },
         { t: 'Go there yourself', v: ['tours', ['tour-independence', 'Independence night', 'Lagos, 30 September 1960: the lights go out, and a new flag goes up'], ['tour-bunker', 'The bunker of Biafra', 'Umuahia, October 1968: down 43 steps, under a garden'], ['tour-uli', 'Uli airstrip at night', 'April 1969: planes with food land on a road in the dark'], ['tour-pyramids', 'The groundnut pyramids', 'Kano, about 1965: between pyramids of thousands of sacks']] },
         { t: 'How Britain took over', page: 1, v: [['star-berlin-1884', 'The Berlin Conference', 'European states agreed on rules for taking Africa. No African was at the table', 'European countries shared out Africa. No African was asked'], ['star-lagos-colony', 'Lagos Colony', 'The first piece of Nigeria that Britain ruled'], ['star-jaja', 'Jaja of Opobo', 'Invited to talks by a British consul, and arrested', 'A rich king whom the British tricked and sent away'], ['star-nana-olomu', 'Nana Olomu', 'British warships destroyed his town in 1894'], ['star-benin-1897', 'The fall of Benin City', 'A British force burnt the city in 1897 and carried off its art'], ['star-sokoto-1903', 'The fall of Sokoto', 'The end of the largest state of West Africa, in 1903'], ['star-flora-shaw', 'Where the name comes from', 'Flora Shaw proposed “Nigeria” in a newspaper in 1897', 'Flora Shaw came up with it in 1897']] },
         { t: 'Found in the ground', page: 1, v: [['s-ondo', 'A skeleton of more than 11,000 years', 'Found at Iwo Eleru, near Akure. In Ondo State', '', { std: 1 }], ['s-yobe', 'The oldest boat known in Africa', 'About 8,000 years old. In Yobe State'], ['s-kaduna', 'The clay figures of Nok', 'Made more than two thousand years ago. In Kaduna State', '', { std: 1 }], ['s-anambra', 'The bronzes of Igbo-Ukwu', 'More than a thousand years old. In Anambra State']] },
@@ -30,7 +30,7 @@
       s: 'The map of Nigeria, how it was drawn, and the land under it.', k: 'Maps, states, rivers and mountains.',
       g: [
         { t: 'The atlas', v: [['atlas', 'Atlas of Nigeria', 'Thirteen maps with a legend, and a panel to change them', 'Thirteen maps. Change them as you like'], ['atlas-physical', 'Mountains and rivers', 'How high the land is, and where the water runs', 'Where it is high and where it is low'], ['atlas-day', 'From space by day', 'Forest, sand and the sharp edges of the parks', 'Green forest and dry sand'], ['atlas-night', 'From space by night', 'Cities, and the burning gas that is brighter', 'Where the lights are'], ['atlas-rain', 'Rain', 'In the whole year, and month by month', 'Watch it move from month to month'], ['atlas-temp', 'Temperature', 'January, July and the months between', 'Where it is hot and where it is cool'], ['atlas-climate', 'Climate', 'Five kinds, from monsoon to desert'], ['atlas-women', 'Who can read', 'And ten more figures for each state, from light to poverty', 'And how people live in each state'], ['atlas-own', 'Your own map', 'Colour the states and save the picture', 'Colour the states yourself']] },
-        { t: 'Maps', v: ['states', 'borders', ['h-war', 'The war on a map', 'Who held which land in the Biafran war']] },
+        { t: 'Maps', v: ['states', 'borders', ['elections', 'How each state voted', 'Twelve elections on the map, from 1959 to 2023', 'Who was ahead in which state'], ['h-war', 'The war on a map', 'Who held which land in the Biafran war'], ['timeline', 'What happened where', 'Every event since 1914, with the states it touched', '', { std: 1 }]] },
         { t: 'How the map was made', page: 1, html: kids => '<p>' + (kids ? 'Nigeria began with two big halves. Today it has 36 states. Press a map, then move the slider yourself.' : 'Two halves in 1914, three regions in 1954, twelve states in 1967, thirty-six since 1996. Open a map and move the slider through the years.') + '</p>' + N.stops(y => '<a href="#states-' + y + '">', '</a>'), draw: box => N.weaveLater(N.$('.four', box), () => N.drawStops(box).catch(() => 0)) },
         { t: 'What the land gives', page: 1, v: [['sector-farming', 'Farming', 'Yams, cassava, cocoa and those who grow them'], ['sector-livestock', 'Livestock', 'Cattle, milk and the quarrel over grass', 'Cows, goats and chickens'], ['sector-fishing', 'Fishing', 'From canoes in the creeks to catfish ponds'], ['sector-forests', 'Forests and wood', 'Timber, charcoal and the rosewood that went to China', 'Trees, and why there are fewer of them']] },
         { t: 'Land and water', v: [['s-kogi', 'Where the two rivers meet', 'The Niger and the Benue join in Kogi State'], ['s-taraba', 'The highest ground', 'The mountain Chappal Waddi, in Taraba State'], ['s-bayelsa', 'Creeks of the Niger Delta', 'Rivers and mangrove trees, in Bayelsa State', 'Some children there go to school by canoe'], ['s-plateau', 'The cool Jos Plateau', 'High land where strawberries grow, in Plateau State', 'One of the coolest places. Sometimes hailstones fall'], ['s-borno', 'At Lake Chad', 'The far north-east, in Borno State', '', { std: 1 }], ['s-yobe', 'Grassland and dunes', 'The dry north, in Yobe State', '', { std: 1 }]] },
@@ -46,14 +46,14 @@
       s: 'Who holds power and money in Nigeria, who its peoples are, and where they live.', k: 'Leaders, peoples and the places where they live.',
       g: [
         { t: 'People', v: ['people', ['galaxy-person', 'More people in the galaxy', 'Writers, traders, preachers and others who shaped events'], 'compare'] },
-        { t: 'Government and politics', v: ['governments', 'assembly', 'cases', 'casenet', 'critics', 'journalists', 'coups', ['galaxy-organization', 'Parties, unions and other bodies', 'Those who march, vote, pray or fight together']] },
+        { t: 'Government and politics', v: ['governments', 'elections', 'assembly', 'cases', 'casenet', 'critics', 'journalists', 'coups', ['galaxy-organization', 'Parties, unions and other bodies', 'Those who march, vote, pray or fight together']] },
         { t: 'Peoples and beliefs', v: ['peoples', 'languages', ['galaxy-religion', 'Religion', 'Churches, Muslim bodies, older beliefs and their leaders']] },
         { t: 'Places', v: ['states', 'borders', 'tours'] },
         { t: 'Money and business', v: ['sectors', ['galaxy-company', 'Companies', 'Firms that trade, drill, build, bank and arm', 'Businesses, from oil firms to phone networks'], ['galaxy-contract', 'Contracts and treaties', 'Licences, loans, building deals and payments', 'Deals and promises that were signed'], ['galaxy-asset-manager', 'Asset managers', 'Firms and funds that hold shares for others', 'Firms that look after other people’s money'], ['star-cbn', 'The central bank', 'The bank of the state and of all other banks', 'The bank that makes the naira'], ['star-stock-exchange', 'The stock exchange', 'Where shares are bought and sold since 1960', 'Where people buy small parts of companies']] },
         { t: 'Industries and sectors', page: 1, chips: () => N.world.sect.map(s => ['sector-' + s[0], s[2]]) },
         { page: 1, cls: 'gx gx-home', html: kids => N.menuMap(kids), draw: box => N.wired(N.$('.mm', box)) },
         { t: 'Kings and emirs', page: 1, v: [['star-sultan-saad', 'Sa’ad Abubakar III', 'The Sultan of Sokoto, once an army officer', 'The Sultan of Sokoto, once a soldier'], ['star-sanusi-lamido-sanusi', 'Muhammadu Sanusi II', 'Emir of Kano, who lost the throne in 2020 and got it back in 2024', 'Emir of Kano, who once ran the central bank'], ['p-adesoji-aderemi', 'Adesoji Aderemi', 'Ooni of Ife for fifty years, and the first African to govern a region'], ['star-siddiq-abubakar', 'Siddiq Abubakar III', 'Sultan of Sokoto for fifty years'], ['star-ovonramwen', 'Ovonramwen', 'The Oba of Benin whose city was burnt'], ['star-jaja', 'Jaja of Opobo', 'Sold as a slave, later the king of a town of his own', 'Once a slave, later a rich king']] },
-        { t: 'Offices, one holder after another', page: 1, chips: () => [['o-leaders', 'Leaders of Nigeria'], ['o-vice', 'Vice presidents'], ['o-senate-president', 'Senate Presidents'], ['o-speaker', 'Speakers']].concat(N.chiefs.map(c => ['o-' + c[1], c[2]]), [['o-finance', 'Ministers of Finance'], ['o-petroleum', 'Ministers of Petroleum'], ['o-agriculture', 'Ministers of Agriculture'], ['o-justice-attorney-general', 'Attorneys General'], ['o-foreign-affairs', 'Ministers of Foreign Affairs'], ['governments', 'All ministries']]) }
+        { t: 'Offices, one holder after another', page: 1, chips: () => [['o-leaders', 'Leaders of Nigeria'], ['o-vice', 'Vice presidents'], ['o-senate-president', 'Senate Presidents'], ['o-speaker', 'Speakers']].concat(N.benches.map(c => ['o-' + c[1], c[2]]), N.chiefs.map(c => ['o-' + c[1], c[2]]), [['o-finance', 'Ministers of Finance'], ['o-petroleum', 'Ministers of Petroleum'], ['o-agriculture', 'Ministers of Agriculture'], ['o-justice-attorney-general', 'Attorneys General'], ['o-foreign-affairs', 'Ministers of Foreign Affairs'], ['governments', 'All ministries']]) }
       ],
       soon: 'Most of the people here held a public office. Scientists, artists, athletes and business people are few so far.', ks: 'Most people here worked in the government. More artists, scientists and athletes are still missing.' },
 
@@ -100,18 +100,21 @@
       soon: 'The quiz is the only real game so far.', ks: 'The quiz is the only real game so far.' },
 
     { i: 'dictionary', n: 'Dictionary', d: 'M0 3 11 6V23L0 20ZM24 3 13 6V23L24 20Z',
-      s: 'Hard words, short names and languages.', k: 'What do these words mean?',
+      s: 'Words in Nigerian languages, hard words and short names.', k: 'How do you say it? What does it mean?',
       g: [
-        { t: 'Look it up', v: [['words', 'Words', 'The hard words of politics, explained'], ['find-what-does-nafdac-stand-for', 'Short names', 'Ask the search what letters such as NAFDAC stand for'], ['peoples', 'Languages', 'A tree and a map that show which languages belong together']] },
-        { t: 'Every word so far', page: 1, chips: () => N.world.words.slice().sort((a, b) => (a.w < b.w ? -1 : 1)).map(w => ['words', w.w, w.w]) }
+        { t: 'Nigerian languages', v: [['dictionary', 'All nine languages', 'More than two hundred everyday words, side by side', 'More than two hundred words'], ['dictionary-hausa', 'Hausa', 'Sannu! Words of the North, and how to read them', 'Sannu! That is hello'], ['dictionary-igbo', 'Igbo', 'Nnọọ! Words of the East, and how to read them', 'Nnọọ! That is welcome'], ['dictionary-yoruba', 'Yoruba', 'Ẹ káàbọ̀! Words of the West, and how to read them', 'Ẹ káàbọ̀! That is welcome'], ['dictionary-count', 'Count to ten', 'In more than two hundred languages']] },
+        { t: 'Five more languages', page: 1, chips: () => [['dictionary-fulfulde', 'Fulfulde'], ['dictionary-kanuri', 'Kanuri'], ['dictionary-tiv', 'Tiv'], ['dictionary-efik', 'Efik'], ['dictionary-isoko', 'Isoko']] },
+        { t: 'English in Nigeria', v: [['dictionary-spoken', 'Nigerian English and Pidgin', 'Wahala, owanbe, go-slow: what they mean and where they come from', 'What do wahala and go-slow mean?'], ['dictionary-pidgin', 'Everyday Pidgin', 'How far? The common words in Pidgin', 'How far? That is hello'], ['dictionary-short', 'Short names', 'What letters such as NAFDAC, JAMB and EFCC stand for', 'What do NAFDAC and JAMB stand for?'], ['words', 'Hard words', 'The words of politics and history, explained']] },
+        { t: 'Where the languages belong', v: [['peoples', 'Language tree', 'Which languages belong together'], ['languages', 'Language map', 'Where each of them is spoken']] },
+        { t: 'All the hard words', page: 1, chips: () => N.world.words.slice().sort((a, b) => (a.w < b.w ? -1 : 1)).map(w => ['words', w.w, w.w]) }
       ],
-      soon: 'The words are about government and history. A full dictionary, with words from Nigerian languages, is still to come.', ks: 'A bigger dictionary, with words from Nigerian languages, is still to come.' },
+      soon: 'Nine languages are a beginning; Nigeria has more than five hundred. Edo, Ibibio, Ijaw, Nupe, Igala and Idoma come next. The recordings of the words are still to be made.', ks: 'Nigeria has more than five hundred languages, and nine are here. More will come, and so will voices that say the words.' },
 
     { i: 'kids', n: 'Kids', d: 'M12 0 15 9 24 12 15 15 12 24 9 15 0 12 9 9Z',
       s: 'Every page also has a Kids version, with shorter texts in simple words.', k: 'Start here!',
       g: [
         { t: 'Look around', v: [['tours', 'Walk through the past', 'Climb a pyramid of groundnuts or see a new flag go up'], ['states', 'The map of Nigeria', 'Press a state and read about it'], ['galaxy', 'The galaxy', 'Follow the lines from star to star']] },
-        { t: 'Find out', v: [['history', 'The story of Nigeria', 'How it began, in short chapters'], ['peoples', 'The peoples of Nigeria', 'A family tree of languages, and a map'], ['words', 'Hard words', 'What they mean']] },
+        { t: 'Find out', v: [['history', 'The story of Nigeria', 'How it began, in short chapters'], ['peoples', 'The peoples of Nigeria', 'A family tree of languages, and a map'], ['dictionary', 'How do you say it?', 'Words in Hausa, Igbo, Yoruba and six more languages'], ['words', 'Hard words', 'What they mean']] },
         { t: 'Play', v: ['quiz', ['day', 'Your birthday', 'Who led Nigeria on the day you were born?'], ['!', 'Surprise me', 'Meet someone new']] },
         { t: 'Did you know?', page: 1, v: 'states' }
       ] }
@@ -119,7 +122,7 @@
   const by = {}; S.forEach(s => { by[s.i] = s; });
 
   /** the subject under which each section stands in the first place: its menu is marked while the reader is there */
-  const HOME = { history: 'history', timeline: 'history', day: 'history', tours: 'history', coups: 'history', states: 'geography', borders: 'geography', atlas: 'geography', people: 'people-places', peoples: 'people-places', languages: 'people-places', governments: 'people-places', assembly: 'people-places', cases: 'people-places', casenet: 'people-places', sectors: 'people-places', critics: 'people-places', journalists: 'people-places', compare: 'people-places', quiz: 'games', words: 'dictionary' };
+  const HOME = { history: 'history', timeline: 'history', day: 'history', tours: 'history', coups: 'history', states: 'geography', borders: 'geography', atlas: 'geography', people: 'people-places', peoples: 'people-places', languages: 'people-places', governments: 'people-places', elections: 'people-places', assembly: 'people-places', cases: 'people-places', casenet: 'people-places', sectors: 'people-places', critics: 'people-places', journalists: 'people-places', compare: 'people-places', quiz: 'games', words: 'dictionary', dictionary: 'dictionary', 'dictionary-spoken': 'dictionary', 'dictionary-short': 'dictionary', 'dictionary-count': 'dictionary', word: 'dictionary' };
   N.subjectOf = (page, arg) => (page === 'subject' ? arg : HOME[page] || '');
 
   const sign = (s, cls) => '<svg class="' + (cls || 'sj-sign') + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' + s.d + '"/></svg>';
@@ -159,18 +162,30 @@
     document.addEventListener('pointerdown', e => { if (!nav.contains(e.target)) shut(); });
     nav.addEventListener('focusout', e => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) shut(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') shut(true); });
+    if ('ResizeObserver' in window) new ResizeObserver(() => document.documentElement.style.setProperty('--navh', nav.offsetHeight + 'px')).observe(nav);
   };
 
-  /** the contents, for phones and tablets: the subjects open one by one, and the old list of every page stands below them */
+  /* rows of js/app.js, [address, name, line], in the order of their names */
+  const az = list => list.slice().sort((a, b) => a[1].localeCompare(b[1], 'en'));
+  /** the foot of every page: each section under its subject (HOME), the subjects and their sections from A to Z. Last comes what belongs to no subject alone.
+      A new section needs nothing here, only its line in js/app.js and its subject in HOME */
+  N.subjectFoot = function (rows) {
+    const part = (go, name, list) => '<div><h2><a href="#' + go + '">' + name + '</a></h2><ul>' + az(list).map(r => '<li><a href="#' + r[0] + '">' + r[1] + '</a></li>').join('') + '</ul></div>';
+    return az(S.map(s => ['subject-' + s.i, s.n, rows.filter(r => HOME[r[0]] === s.i)])).filter(x => x[2].length).map(x => part(...x)).join('') +
+      part('home', '+234pedia', rows.filter(r => !HOME[r[0]]).concat([['subjects', 'All subjects']]));
+  };
+
+  /** the contents, for phones and tablets: the subjects open one by one, and every page from A to Z stands below them */
   N.subjectSheet = function (rows) {
     const one = id => { const x = rows.find(r => r[0] === id); return '<a href="#' + id + '">' + x[1] + '</a>'; };
     return '<p class="sj-quick">' + ['home', 'galaxy', 'find', 'notebook', 'about'].map(one).join('') + '</p>' +
       S.map(s => '<details data-sj="' + s.i + '"><summary>' + sign(s) + s.n + '</summary>' + all(s) + '<div class="sj-cols">' + groups(s) + '</div></details>').join('') +
-      '<details class="sj-every"><summary>Every page in one list</summary><ul>' + rows.map(r => '<li><a href="#' + r[0] + '">' + r[1] + '<small>' + r[2] + '</small></a></li>').join('') + '</ul></details>';
+      '<details class="sj-every"><summary>Every page from A to Z</summary><ul>' + az(rows).map(r => '<li><a href="#' + r[0] + '">' + r[1] + '<small>' + r[2] + '</small></a></li>').join('') + '</ul></details>';
   };
   N.subjectPress = press;
   /** marks the subject of the page that is open */
   N.subjectMark = function (id, sheet) {
+    setTimeout(function () { const on = N.$('.sj-bar button.on'), bar = on && on.closest('.sj-bar'); if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.parentNode.offsetLeft - 40; }, 0);
     N.$$('.sj-bar [data-sj]').forEach(b => b.classList.toggle('on', b.dataset.sj === id));
     N.$$('details[data-sj]', sheet).forEach(d => { d.open = d.dataset.sj === id; });
   };

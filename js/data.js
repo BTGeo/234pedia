@@ -74,7 +74,9 @@
     regov: 'Regional governors', colreg: 'British regional heads', senpres: 'Presidents of the Senate', speaker: 'Speakers of the House',
     depsen: 'Deputy Presidents of the Senate', depspk: 'Deputy Speakers', gov: 'State governors', depgov: 'Deputy governors',
     min: 'Ministers', minst: 'Ministers of state', sen: 'Senators',
-    cds: 'Chiefs of defence', army: 'Heads of the army', navy: 'Heads of the navy', air: 'Heads of the air force', police: 'Heads of the police'
+    cds: 'Chiefs of defence', army: 'Heads of the army', navy: 'Heads of the navy', air: 'Heads of the air force', police: 'Heads of the police',
+    cos: 'Chiefs of Staff to the President', sgf: 'Secretaries to the Government', nsa: 'National Security Advisers', hos: 'Heads of the Civil Service',
+    cjn: 'Chief Justices', jsc: 'Supreme Court justices', pca: 'Presidents of the Court of Appeal', fhc: 'Heads of the Federal High Court', nic: 'Presidents of the Industrial Court', regmin: 'Regional ministers'
   };
   N.partyNames = {
     PDP: 'Peoples Democratic Party', APC: 'All Progressives Congress', SDP: 'Social Democratic Party', NRC: 'National Republican Convention',
@@ -89,6 +91,15 @@
   /** the chiefs of the forces and the police: kind of term, address of the page, name */
   N.chiefs = [['cds', 'defence-chiefs', 'Chiefs of Defence Staff'], ['army', 'army-chiefs', 'Heads of the army'], ['navy', 'navy-chiefs', 'Heads of the navy'], ['air', 'air-chiefs', 'Heads of the air force'], ['police', 'police-chiefs', 'Heads of the police']];
   N.isChief = t => /^(cds|army|navy|air|police)$/.test(t.o);
+  /** the people around the President, the courts and the ministers of the regions: kind of term, address of the page, name, name of the office */
+  N.benches = [['cos', 'chief-of-staff', 'Chiefs of Staff to the President', 'Chief of Staff to the President'], ['sgf', 'secretary-to-the-government', 'Secretaries to the Government', 'Secretary to the Government of the Federation'],
+    ['nsa', 'security-adviser', 'National Security Advisers', 'National Security Adviser'], ['hos', 'head-of-service', 'Heads of the Civil Service', 'Head of the Civil Service'],
+    ['cjn', 'chief-justices', 'Chief Justices of Nigeria', 'Chief Justice of Nigeria'], ['jsc', 'supreme-court', 'Justices of the Supreme Court', 'Justice of the Supreme Court'], ['pca', 'court-of-appeal', 'Presidents of the Court of Appeal', 'President of the Court of Appeal'],
+    ['fhc', 'federal-high-court', 'Heads of the Federal High Court', 'Chief Judge of the Federal High Court'], ['nic', 'industrial-court', 'Presidents of the National Industrial Court', 'President of the National Industrial Court'], ['regmin', 'regional-ministers', 'Ministers of the regions', 'Minister of a region']];
+  N.isAide = t => /^(cos|sgf|nsa|hos)$/.test(t.o);
+  N.isJudge = t => /^(cjn|jsc|pca|fhc|nic)$/.test(t.o);
+  /** true for the page of a federal ministry */
+  N.isMinistry = o => /^minst?$/.test(o.t[0].o);
   /** the post a term belongs to; terms in the same post follow one another */
   N.post = function (t) {
     switch (t.o) {
@@ -96,12 +107,16 @@
       case 'gov': case 'depgov': case 'regov': case 'colreg': case 'premier': return (t.o === 'colreg' ? 'regov' : t.o) + ':' + t.s;
       case 'sen': return 'sen:' + t.j;
       case 'min': case 'minst': return t.o + ':' + t.m;
+      /* many justices sit side by side, so nobody comes before or after; so do the ministers without a ministry of their own */
+      case 'jsc': return 'jsc:' + t.p;
+      case 'regmin': return 'regmin:' + t.s + ':' + t.m + (/^(Without|State$|Ministry not)/.test(t.m) ? ':' + t.p : '');
       default: return t.o;
     }
   };
   N.officePage = function (t) {
     if (t.o === 'min' || t.o === 'minst') return 'o-' + N.slug(t.m);
     if (t.o === 'head' || t.o === 'colgov') return 'o-leaders';
+    const bench = N.benches.find(x => x[0] === t.o); if (bench) return 'o-' + bench[1];
     return { vice: 'o-vice', senpres: 'o-senate-president', speaker: 'o-speaker', depsen: 'o-deputy-senate-president', depspk: 'o-deputy-speaker', cds: 'o-defence-chiefs', army: 'o-army-chiefs', navy: 'o-navy-chiefs', air: 'o-air-chiefs', police: 'o-police-chiefs' }[t.o] || (t.s ? 's-' + t.s : '');
   };
 
@@ -181,6 +196,7 @@
       else if (t.o === 'depsen') add('deputy-senate-president', 'Deputy Presidents of the Senate', t);
       else if (t.o === 'depspk') add('deputy-speaker', 'Deputy Speakers of the House of Representatives', t);
       else if (N.isChief(t)) { const c = N.chiefs.find(x => x[0] === t.o); add(c[1], c[2], t); }
+      else { const c = N.benches.find(x => x[0] === t.o); if (c) add(c[1], c[2], t); }
     });
     Object.values(N.offices).forEach(o => o.t.sort((x, y) => (x.A || x.B || 9999) - (y.A || y.B || 9999)));
   }
@@ -212,7 +228,7 @@
 
   /** the one line under a person's name: the highest office and its years */
   N.headline = function (p) {
-    const order = { cds: 8.4, army: 8.5, navy: 8.5, air: 8.5, police: 8.5, head: 0, colgov: 1, vice: 2, premier: 3, regov: 4, senpres: 5, speaker: 5, gov: 6, depsen: 7, depspk: 7, colreg: 8, min: 9, sen: 10, depgov: 11, minst: 12 };
+    const order = { cjn: 5.1, cos: 8.1, sgf: 8.1, nsa: 8.2, pca: 8.3, hos: 8.6, fhc: 8.7, jsc: 8.8, nic: 8.9, regmin: 9.5, cds: 8.4, army: 8.5, navy: 8.5, air: 8.5, police: 8.5, head: 0, colgov: 1, vice: 2, premier: 3, regov: 4, senpres: 5, speaker: 5, gov: 6, depsen: 7, depspk: 7, colreg: 8, min: 9, sen: 10, depgov: 11, minst: 12 };
     /* of two equal offices take the full one before the acting one, then the one held longer; a chief who has moved on to another office is named by the office of today */
     const rank = t => order[t.o] + (/^(Chairman|Acting|Governor-General)/.test(t.l) && t.o !== 'colgov' ? 0.5 : 0) + (N.isChief(t) && p.now && t.b !== 'now' ? 1.4 : 0);
     const time = t => p.t.reduce((n, x) => n + (x.l === t.l && x.A && x.B ? x.B - x.A : 0), 0);

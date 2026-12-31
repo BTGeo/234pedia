@@ -1,16 +1,16 @@
 # +234pedia
 
-An original encyclopedia of Nigeria, in a Standard and a Kids version: 2,033 people who governed since 1914 or led the army and the police, the history from 1914 to the Biafran war, 37 articles on the industries and sectors of the economy, 610 ethnic groups in a tree of their languages, a map of where each language is at home, maps that change with the years, what critics and journalists said about each government, every coup and alleged plot since 1960, 121 corruption cases of politicians with how each one ended, a mind map of who and what holds power, and six virtual tours. It has its own search engine, which reads every page, forgives spelling mistakes and answers questions such as "Who was president in 1983?".
+An original encyclopedia of Nigeria, in a Standard and a Kids version: 2,371 people who governed since 1914 or led the army, the police and the courts, the history from 1914 to the Biafran war, 37 articles on the industries and sectors of the economy, 610 ethnic groups in a tree of their languages, a map of where each language is at home, a dictionary with everyday words in nine Nigerian languages, maps that change with the years, what critics and journalists said about each government, every coup and alleged plot since 1960, 121 corruption cases of politicians with how each one ended, a mind map of who and what holds power, and six virtual tours. It has its own search engine, which reads every page, forgives spelling mistakes and answers questions such as "Who was president in 1983?".
 
 **Open it: https://btgeo.github.io/234pedia/**
 
-Version 1.15, 31 December 2026.
+Version 1.20, 31 December 2026.
 
 +234pedia is an original encyclopedia, made independently. It is not connected with any other encyclopedia or affiliated with the Government of Nigeria.
 
 ## About the files
 
-These are plain web pages. There is nothing to build or to install: `index.html` is the start, `js` and `css` hold the program and the design, `data` holds the facts and the texts, `photos` holds the pictures.
+These are plain web pages. There is nothing to build or to install: `index.html` is the start, `js` and `css` hold the program and the design, `data` holds the facts and the texts, `photos` holds the pictures. `read` holds one small page for each page of the encyclopedia, with its title and its picture, so that a link shared on WhatsApp or X shows what it leads to; it then opens the page itself.
 
 The search needs no server either. It runs on the device of the reader, in `js/search.js` (the pages and their words), `js/answers.js` (the answers to questions) and `js/find.js` (what is seen of it), and it takes everything it knows from `data`. The site sends what a reader types to nobody.
 

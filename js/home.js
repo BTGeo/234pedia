@@ -22,7 +22,7 @@
   const SOLDIERS = [['1966-01-16', '1979-10-01'], ['1983-12-31', '1993-08-26'], ['1993-11-17', '1999-05-29']];
 
   /* ---------- this day of the year ---------- */
-  const MASS = { gov: 'governor', depgov: 'deputy governor', sen: 'senator', min: 'minister', minst: 'minister', cds: 'service chief', army: 'service chief', navy: 'service chief', air: 'service chief' };
+  const MASS = { gov: 'governor', depgov: 'deputy governor', sen: 'senator', min: 'minister', minst: 'minister', cds: 'service chief', army: 'service chief', navy: 'service chief', air: 'service chief', cos: 'aide of the President', sgf: 'aide of the President', nsa: 'aide of the President', regmin: 'regional minister', jsc: 'Supreme Court judge' };
   const sort = t => (t.o === 'gov' && t.y === 'Military' ? (/Administrator/.test(t.l) ? 'military administrator' : 'military governor') : MASS[t.o]);
   const labels = list => [...new Set(list.map(t => t.l))];
   /** "Deputy Governor to Governor of Oyo State": the first office drops the words that both end with */
@@ -77,13 +77,16 @@
       /* a President who also keeps a ministry is not one of the crowd */
       const chief = p => p.t.some(t => t.o === 'head' && t.A <= day + 0.003 && t.B >= day - 0.003);
       const crowd = list => { const all = list.filter(l => !chief(l.x.p) && l.main.every(t => sort(t))); return all.length > 3 ? all : []; };
-      const count = list => { const n = {}; list.forEach(l => { const k = sort(l.main[0]); n[k] = (n[k] || 0) + 1; }); return ['governor', 'deputy governor', 'military governor', 'military administrator', 'senator', 'minister', 'service chief'].filter(k => n[k]).map(k => (n[k] === 1 ? 'one ' + k : (n[k] < 10 ? N.word(n[k]) : n[k]) + ' ' + k + 's')); };
+      const count = list => { const n = {}; list.forEach(l => { const k = sort(l.main[0]); n[k] = (n[k] || 0) + 1; }); return ['governor', 'deputy governor', 'military governor', 'military administrator', 'senator', 'minister', 'regional minister', 'service chief', 'Supreme Court judge', 'aide of the President'].filter(k => n[k]).map(k => (n[k] === 1 ? 'one ' + k : (n[k] < 10 ? N.word(n[k]) : n[k]) + ' ' + (k === 'aide of the President' ? 'aides of the President' : k + 's'))); };
       const share = function (list, more, does) {
         const top = list.slice(0, 3), text = N.list(count(list));
         put(top[0].x.p.r + more, top.map(l => l.x.p.i), text[0].toUpperCase() + text.slice(1) + ' ' + does + ', among them ' + N.list(top.map(l => link(l.x.p))));
       };
       const inn = crowd(came), kinds = new Set(inn.map(l => sort(l.main[0]))), rest = left.filter(l => !(inn.length && l.main.every(t => kinds.has(sort(t))))), away = crowd(rest);
-      came.filter(l => !inn.includes(l)).forEach(l => put(l.x.p.r + 1, [l.x.p.i], l.html));
+      /* two or three new justices on one day share a line */
+      const bench = came.filter(l => !inn.includes(l) && !l.moved && l.main.every(t => t.o === 'jsc')), pair = bench.length > 1 ? bench : [];
+      if (pair.length) put(pair[0].x.p.r + 1, pair.map(l => l.x.p.i), N.list(pair.map(l => link(l.x.p))) + ' take their seats on the Supreme Court');
+      came.filter(l => !inn.includes(l) && !pair.includes(l)).forEach(l => put(l.x.p.r + 1, [l.x.p.i], l.html));
       rest.filter(l => !away.includes(l)).forEach(l => put(l.x.p.r + 3, [l.x.p.i], l.html));
       if (inn.length) share(inn, 1, inn.every(l => l.moved) ? 'change posts' : 'take office');
       if (away.length) share(away, 3, 'leave office');
@@ -134,7 +137,7 @@
   <div class="fringe"><canvas aria-hidden="true"></canvas></div>
   <div class="patch">
     <h1>+234pedia</h1>
-    <p>${kids ? 'An encyclopedia about Nigeria. What would you like to know?' : 'An encyclopedia of Nigeria in nine subjects, with the ' + all + ' people who have governed it since 1914 or led its army and police.'}</p>
+    <p>${kids ? 'An encyclopedia about Nigeria. What would you like to know?' : 'An encyclopedia of Nigeria in nine subjects, with the ' + all + ' people who have governed it since 1914 or led its army, police and courts.'}</p>
     <form class="big-find" role="search" autocomplete="off">
       <label class="vh" for="q2">Search the encyclopedia</label>
       <input id="q2" type="search" placeholder="Name or question" role="combobox" aria-expanded="false" aria-controls="hits2" aria-autocomplete="list" enterkeyhint="search">

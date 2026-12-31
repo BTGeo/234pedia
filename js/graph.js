@@ -54,7 +54,7 @@
     return y(a) + ' to ' + y(b);
   };
 
-  const RANK = { head: 0, colgov: 0, vice: 1, premier: 1, regov: 1, gov: 2, senpres: 2, speaker: 2, colreg: 3, depsen: 3, depspk: 3, min: 4, cds: 4, army: 4, navy: 4, air: 4, police: 4, sen: 5, depgov: 5, minst: 6 };
+  const RANK = { head: 0, colgov: 0, vice: 1, premier: 1, regov: 1, gov: 2, senpres: 2, speaker: 2, colreg: 3, depsen: 3, depspk: 3, min: 4, cds: 4, army: 4, navy: 4, air: 4, police: 4, cjn: 2, cos: 4, sgf: 4, nsa: 4, pca: 4, hos: 4, fhc: 4, jsc: 4, nic: 5, regmin: 5, sen: 5, depgov: 5, minst: 6 };
   const spans = list => N.list(list.filter(t => t.a || t.b).map(t => N.span(t.a, t.b).replace(/^in /, '')));
   /** what a person did there, in a few words: the highest post with its years */
   function posts(list) {
@@ -71,7 +71,7 @@
     N.world.govs.forEach(g => add({ i: 'gov-' + g.i, c: AT.government, n: g.t, w: g.a + '..' + (g.b === 'now' ? '' : g.b), g, go: 'g-' + g.i }));
     N.world.states.forEach(s => add({ i: 'st-' + s.i, c: AT.government, n: s.n + (s.i === 'fct' ? ', the capital territory' : ' State'), w: (s.a || '') + '..', s, go: 's-' + s.i }));
     N.world.former.forEach(s => add({ i: 'st-' + s.i, c: AT.government, n: s.n, w: s.a + '..' + (s.b || ''), s, old: true, go: 's-' + s.i }));
-    N.world.events.forEach(e => add({ i: 't-' + e.d, c: AT.time, n: e.t, w: e.d, ev: e, go: 'timeline' }));
+    N.world.events.filter(e => !e.o).forEach(e => add({ i: 't-' + e.d, c: AT.time, n: e.t, w: e.d, ev: e, go: 'timeline' }));
     N.world.eras.forEach(e => add({ i: 'era-' + e.i, c: AT.time, n: e.t, w: e.a + '..' + (e.b === 'now' ? '' : e.b), era: e, go: 'e-' + e.i }));
 
     /** joins two entries; l[0] says what a is to b, l[1] what b is to a */
@@ -105,6 +105,7 @@
         (t.g || led(t)).forEach(g => put('gov-' + g, t));
         if (t.s) put('st-' + t.s, t);
         if (N.isChief(t)) put({ cds: 'armed-forces', army: 'nigerian-army', navy: 'nigerian-navy', air: 'nigerian-air-force', police: 'police' }[t.o], t);
+        if (t.o === 'cjn' || t.o === 'jsc') put('supreme-court', t);
         if (/^(sen|senpres|speaker|depsen|depspk)$/.test(t.o)) put('national-assembly', t);
         String(t.y || '').replace(/ from [A-Z][a-z]+ \d+/g, '').split(/, (?:later )?/).forEach(y => put(party[y], t));
       });
@@ -116,8 +117,9 @@
     });
     /* an event joins the people in it, the government of the day and its period */
     N.world.events.forEach(function (e) {
-      const id = 't-' + e.d, at = day(e.d), g = N.world.govs.filter(x => day(x.a) <= at && (x.b === 'now' || at < day(x.b))).pop(), era = N.world.eras.filter(x => day(x.a) <= at).pop();
+      const id = e.o ? e.g.slice(5) : 't-' + e.d, at = day(e.d), g = N.world.govs.filter(x => day(x.a) <= at && (x.b === 'now' || at < day(x.b))).pop(), era = N.world.eras.filter(x => day(x.a) <= at).pop();
       (e.p || []).forEach(p => join(id, p, [N.fmt(e.d), N.byId[p] ? N.role(N.byId[p]) : ''], e.d, { auto: 'event', t: e.s }));
+      (e.u || []).forEach(s => join(id, 'st-' + s, [N.fmt(e.d), 'where it happened'], e.d, { auto: 'event', t: e.s }));
       if (g) join(id, 'gov-' + g.i, [N.fmt(e.d), 'the government on that day'], e.d, { auto: 'event', t: e.s });
       if (era) join(id, 'era-' + era.i, [N.fmt(e.d), 'the period, ' + era.r.replace('-', ' to ')], e.d, { auto: 'event', t: e.s });
     });
