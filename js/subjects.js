@@ -3,7 +3,7 @@
    A new page is added by one line in a group below. checks/subjects.js opens every link and says which lead nowhere. */
 (function () {
   'use strict';
-  const N = window.Nigeriana, esc = N.esc;
+  const N = window.Nigeriana, esc = N.esc, GAMES = N.games.map(g => ['game-' + g[0], g[1], g[2], g[3]]);
 
   /* An entry is the address of a section, whose name and line are taken from js/app.js, or
      [address, name, line, line for Kids (where it differs), { ev: day in the timeline, std: 1 }]. std: only in Standard, because the
@@ -15,10 +15,10 @@
     { i: 'history', n: 'History', d: 'M3 0H21L12 12ZM12 12 21 24H3Z',
       s: 'What happened in Nigeria, who ruled, and who paid for it.', k: 'What happened long ago, and who was in charge.',
       g: [
-        { t: 'The story', v: ['history', ['h-war', 'The war on a map', 'The Biafran war, month by month: who held which land'], 'timeline', 'day', ['states', 'The history of each state', 'Choose a state and read what happened there and who led it', 'Choose a state and read its part of the story'], ['galaxy-time', 'Days that changed Nigeria', 'The events in the galaxy, and what they are connected with']] },
+        { t: 'The story', v: ['history', ['h-war', 'The war on a map', 'The Biafran war, month by month: who held which land'], 'timeline', 'day', 'born', ['states', 'The history of each state', 'Choose a state and read what happened there and who led it', 'Choose a state and read its part of the story'], ['galaxy-time', 'Days that changed Nigeria', 'The events in the galaxy, and what they are connected with']] },
         { t: 'Eight periods', page: 1, html: kids => N.periods(kids), draw: box => N.drawPeriods(box) },
         { t: 'Older than Nigeria', v: [['star-benin-kingdom', 'Kingdom of Benin', 'A great walled capital and famous workers in brass', 'Old and rich, and famous for its brass art'], ['star-oyo-empire', 'Oyo Empire', 'The largest state of the Yoruba, strong through its horsemen'], ['star-kanem-bornu', 'Kanem-Bornu Empire', 'More than a thousand years at Lake Chad'], ['star-sokoto-caliphate', 'Sokoto Caliphate', 'The largest state of West Africa in the 1800s'], ['star-nri-kingdom', 'Kingdom of Nri', 'An old Igbo kingdom, ruled by a priest who had no army'], ['star-aro-confederacy', 'Aro Confederacy', 'Traders and priests with an oracle, grown rich from the slave trade', 'Traders and priests. People came from far away to ask their oracle']] },
-        { t: 'Who ruled, and how', v: ['governments', ['o-leaders', 'Leaders of Nigeria', 'Everyone who led the country, in order'], 'elections', 'coups', 'critics', 'journalists'] },
+        { t: 'Who ruled, and how', v: ['governments', ['o-leaders', 'Leaders of Nigeria', 'Everyone who led the country, in order'], 'elections', 'coups', 'critics', 'journalists', 'newspapers'] },
         { t: 'Go there yourself', v: ['tours', ['tour-independence', 'Independence night', 'Lagos, 30 September 1960: the lights go out, and a new flag goes up'], ['tour-bunker', 'The bunker of Biafra', 'Umuahia, October 1968: down 43 steps, under a garden'], ['tour-uli', 'Uli airstrip at night', 'April 1969: planes with food land on a road in the dark'], ['tour-pyramids', 'The groundnut pyramids', 'Kano, about 1965: between pyramids of thousands of sacks']] },
         { t: 'How Britain took over', page: 1, v: [['star-berlin-1884', 'The Berlin Conference', 'European states agreed on rules for taking Africa. No African was at the table', 'European countries shared out Africa. No African was asked'], ['star-lagos-colony', 'Lagos Colony', 'The first piece of Nigeria that Britain ruled'], ['star-jaja', 'Jaja of Opobo', 'Invited to talks by a British consul, and arrested', 'A rich king whom the British tricked and sent away'], ['star-nana-olomu', 'Nana Olomu', 'British warships destroyed his town in 1894'], ['star-benin-1897', 'The fall of Benin City', 'A British force burnt the city in 1897 and carried off its art'], ['star-sokoto-1903', 'The fall of Sokoto', 'The end of the largest state of West Africa, in 1903'], ['star-flora-shaw', 'Where the name comes from', 'Flora Shaw proposed “Nigeria” in a newspaper in 1897', 'Flora Shaw came up with it in 1897']] },
         { t: 'Found in the ground', page: 1, v: [['s-ondo', 'A skeleton of more than 11,000 years', 'Found at Iwo Eleru, near Akure. In Ondo State', '', { std: 1 }], ['s-yobe', 'The oldest boat known in Africa', 'About 8,000 years old. In Yobe State'], ['s-kaduna', 'The clay figures of Nok', 'Made more than two thousand years ago. In Kaduna State', '', { std: 1 }], ['s-anambra', 'The bronzes of Igbo-Ukwu', 'More than a thousand years old. In Anambra State']] },
@@ -46,7 +46,8 @@
       s: 'Who holds power and money in Nigeria, who its peoples are, and where they live.', k: 'Leaders, peoples and the places where they live.',
       g: [
         { t: 'People', v: ['people', ['galaxy-person', 'More people in the galaxy', 'Writers, traders, preachers and others who shaped events'], 'compare'] },
-        { t: 'Government and politics', v: ['governments', 'elections', 'assembly', 'cases', 'casenet', 'critics', 'journalists', 'coups', ['galaxy-organization', 'Parties, unions and other bodies', 'Those who march, vote, pray or fight together']] },
+        { t: 'How Nigeria is governed', page: 1, chips: kids => N.world.rule.map(r => ['rule-' + r[0], r[N.kids() ? 2 : 1]]) },
+        { t: 'Government and politics', v: ['governed', 'governments', 'elections', 'assembly', 'cases', 'cost', 'casenet', 'critics', 'journalists', 'coups', ['galaxy-organization', 'Parties, unions and other bodies', 'Those who march, vote, pray or fight together']] },
         { t: 'Peoples and beliefs', v: ['peoples', 'languages', ['galaxy-religion', 'Religion', 'Churches, Muslim bodies, older beliefs and their leaders']] },
         { t: 'Places', v: ['states', 'borders', 'tours'] },
         { t: 'Money and business', v: ['sectors', ['galaxy-company', 'Companies', 'Firms that trade, drill, build, bank and arm', 'Businesses, from oil firms to phone networks'], ['galaxy-contract', 'Contracts and treaties', 'Licences, loans, building deals and payments', 'Deals and promises that were signed'], ['galaxy-asset-manager', 'Asset managers', 'Firms and funds that hold shares for others', 'Firms that look after other people’s money'], ['star-cbn', 'The central bank', 'The bank of the state and of all other banks', 'The bank that makes the naira'], ['star-stock-exchange', 'The stock exchange', 'Where shares are bought and sold since 1960', 'Where people buy small parts of companies']] },
@@ -67,7 +68,8 @@
         { t: 'Health and learning', v: [['sector-health', 'Health care', 'Who pays for it, and why doctors leave', 'Doctors, nurses and Ebola'], ['sector-schools', 'Schools and universities', 'From the first university to 18 million children out of school', 'Who goes to school, and who cannot'], ['sector-technology', 'Start-ups', 'Young firms that send money by telephone', 'Clever firms that send money by phone'], ['h-first-war', 'The influenza that came by ship', 'A chapter on the years from 1914 to 1919'], ['star-trovan-1996', 'The Trovan drug test', 'Pfizer tried a new drug on sick children in Kano. Eleven died; it denied any wrong', 'A new medicine was tried on sick children in Kano'], ['s-oyo', 'The first university', 'At Ibadan, in Oyo State'], ['star-mission-schools', 'Schools built by churches', 'The oldest secondary school opened in 1859', 'Many of the first schools were'], ['star-asuu', 'The union of university teachers', 'And its long strikes for money'], ['o-health', 'Ministers of Health', 'Everyone who held the post'], ['o-education', 'Ministers of Education', 'Everyone who held the post']] },
         { t: 'More ministers', page: 1, chips: () => [['o-science-and-technology', 'Science and Technology'], ['o-environment', 'Environment'], ['o-water-resources', 'Water Resources'], ['o-power', 'Power'], ['o-petroleum', 'Petroleum'], ['o-agriculture', 'Agriculture'], ['o-mines-and-steel', 'Mines and Steel'], ['o-solid-minerals', 'Solid Minerals']] }
       ],
-      soon: 'This subject has just begun. Articles on animals, plants, medicine and inventions are still to be written; for now it gathers what other pages already tell.', ks: 'This subject is new. More pages about animals, plants and inventions are still to be written.' },
+      wait: ['wild animals, plants, medicine and inventions.', 'wild animals, plants and inventions.'],
+      soon: 'Articles on wild animals, plants, medicine and inventions are still to be written.', ks: 'Pages about wild animals, plants and inventions are still to be written.' },
 
     { i: 'arts-literature', n: 'Arts and literature', d: 'M18 0 24 6 12 17 7 12ZM6 13.500 10.500 18 8 24H0Z',
       s: 'Writers, musicians and makers, and what those in power thought of them.', k: 'Books, music, theatre and beautiful old things.',
@@ -75,10 +77,11 @@
         { t: 'Writers', v: [['star-chinua-achebe', 'Chinua Achebe', 'The writer of Things Fall Apart'], ['star-wole-soyinka', 'Wole Soyinka', 'The Nobel Prize in 1986, and 22 months in Yakubu Gowon’s prisons before it', 'He won the Nobel Prize in 1986'], ['star-christopher-okigbo', 'Christopher Okigbo', 'A poet who fell in the civil war', 'A great poet who died in the civil war'], ['star-nana-asmau', 'Nana Asma’u', 'A poet of the 1800s who trained women as teachers', 'A poet and a princess'], ['star-ken-saro-wiwa', 'Ken Saro-Wiwa', 'A writer who spoke up for his people, until Sani Abacha’s government had him hanged', 'A writer who spoke up for his people'], ['p-dennis-osadebay', 'Dennis Osadebay', 'A poet who became President of the Senate', 'A poet and a lawyer']] },
         { t: 'Film, music and stage', v: [['sector-film', 'Nollywood', 'How Nigerian film grew from video tapes', 'How films are made in Nigeria'], ['sector-music', 'Music', 'From juju and highlife to Afrobeats'], ['star-fela-kuti', 'Fela Kuti', 'The inventor of Afrobeat, arrested about 200 times', 'His songs made fun of soldiers and leaders'], ['tour-theatre', 'The National Theatre', 'Walk through its halls on an evening of 1977'], ['timeline', 'FESTAC', 'The great festival of 1977, in the timeline', '', { ev: '1977-01-15' }], ['tour-durbar', 'The Grand Durbar', 'Horses, camels and long trumpets, and what they cost', 'Horses, camels and riders'], ['star-chris-okotie', 'Chris Okotie', 'A pop singer who became a pastor']] },
         { t: 'Art and craft', v: [['s-edo', 'The brass of Benin', 'Some of the finest art in the world, in Edo State', 'Heads and pictures, hundreds of years old'], ['star-benin-1897', 'How it was taken', 'Thousands of works, carried off in 1897', 'British soldiers took it in 1897'], ['s-anambra', 'The bronzes of Igbo-Ukwu', 'More than a thousand years old, in Anambra State'], ['s-osun', 'The heads of Ile-Ife', 'Bronze and clay, in Osun State', '', { std: 1 }], ['s-imo', 'Mbari houses', 'Clay figures in honour of the earth, in Imo State', 'Houses full of painted clay statues'], ['s-kwara', 'The stone people of Esie', 'And the potters of Ilorin, in Kwara State', 'Nobody knows who made them'], ['s-kano', 'Indigo dye pits', 'Still in use, in Kano State', 'Where cloth is dyed dark blue']] },
-        { t: 'Newspapers', v: [['sector-media', 'Newspapers, radio and television', 'A loud press, from 1859 to digital television', 'From the first newspaper to television'], 'journalists', ['s-ogun', 'The first newspaper', 'Iwe Irohin, printed at Abeokuta in 1859', '', { std: 1 }], ['h-youth', 'Newspapers and the Youth Movement', 'A chapter on the 1930s'], ['star-dele-giwa', 'Dele Giwa', 'A founder of Newswatch, killed by a parcel bomb in 1986. Nobody has been convicted', 'A journalist who was killed by a bomb'], ['star-frederick-forsyth', 'Frederick Forsyth', 'A reporter whose first book was about Biafra', 'A British reporter in the civil war'], ['o-information', 'Ministers of Information', 'Those who answered the papers']] },
+        { t: 'Newspapers', v: [['sector-media', 'Newspapers, radio and television', 'A loud press, from 1859 to digital television', 'From the first newspaper to television'], 'newspapers', 'journalists', ['s-ogun', 'The first newspaper', 'Iwe Irohin, printed at Abeokuta in 1859', '', { std: 1 }], ['h-youth', 'Newspapers and the Youth Movement', 'A chapter on the 1930s'], ['star-dele-giwa', 'Dele Giwa', 'A founder of Newswatch, killed by a parcel bomb in 1986. Nobody has been convicted', 'A journalist who was killed by a bomb'], ['star-frederick-forsyth', 'Frederick Forsyth', 'A reporter whose first book was about Biafra', 'A British reporter in the civil war'], ['o-information', 'Ministers of Information', 'Those who answered the papers']] },
         { t: 'More ministers', page: 1, chips: () => [['o-culture-and-tourism', 'Culture and Tourism'], ['o-culture', 'Culture'], ['o-social-development-and-culture', 'Social Development and Culture']] }
       ],
-      soon: 'Painting, fashion and food have no articles yet, and few singers and actors have a page of their own.', ks: 'Painting, fashion and food are still missing.' },
+      wait: ['painting, fashion, cooking, singers and actors.', 'painting, fashion, cooking and singers.'],
+      soon: 'Articles on painting, fashion and cooking are still to be written, and so are those on most singers and actors.', ks: 'Pages about painting, fashion, cooking and most singers are still to be written.' },
 
     { i: 'sports-recreation', n: 'Sports and recreation', d: 'M5 0H19V8L14 13V18H18V24H6V18H10V13L5 8ZM0 2H3V8L0 5ZM24 2H21V8L24 5Z',
       s: 'Champions, festivals and days out.', k: 'Champions, festivals and fun places to visit.',
@@ -88,16 +91,17 @@
         { t: 'Days out', v: [['s-akwa-ibom', 'Ibeno Beach', 'On the Atlantic coast, in Akwa Ibom State', 'One of the long sandy beaches of Akwa Ibom State'], ['s-bauchi', 'The springs of Yankari', 'Warm water to swim in, in Bauchi State', '', { std: 1 }], ['s-ogun', 'Olumo Rock', 'A shelter from war in the 1830s, at Abeokuta in Ogun State', 'A giant rock that you can climb, in Ogun State'], ['s-adamawa', 'Sukur', 'A hilltop kingdom and World Heritage Site, in Adamawa State', 'An old stone kingdom, high in the hills'], ['s-nasarawa', 'The Farin Ruwa falls', 'In Nasarawa State', '', { std: 1 }]] },
         { t: 'Who was in charge', v: [['o-sports', 'Ministers of Sports', 'Everyone who held the post'], ['o-youth-and-sports', 'Ministers of Youth and Sports', 'When the two were one ministry'], ['o-culture-and-tourism', 'Ministers of Culture and Tourism', 'Everyone who held the post']] }
       ],
-      soon: 'This is the thinnest subject. Football, the Olympic Games, boxing and athletics have no articles yet.', ks: 'Football and the Olympic Games are still missing. They will need pages of their own.' },
+      wait: ['football, the Olympic Games, boxing and athletics.', 'football and the Olympic Games.'],
+      soon: 'Articles on football, the Olympic Games, boxing and athletics are still to be written.', ks: 'Pages about football and the Olympic Games are still to be written.' },
 
     { i: 'games', n: 'Games', d: 'M0 0H8V8H0ZM16 0H24V8H16ZM8 8H16V16H8ZM0 16H8V24H0ZM16 16H24V24H16Z',
-      s: 'Things to play with, all made from what the encyclopedia knows.', k: 'Play, guess and explore.',
+      s: 'A quiz, the Yoruba game of ayo, and four more to play with maps, dates and words.', k: 'Play, guess and explore.',
       g: [
-        { t: 'Play', v: ['quiz', ['!', 'A random article', 'Open one of the people by chance', 'Meet someone new']] },
-        { t: 'Try something out', v: [['day', 'Your birthday', 'Pick any date since 1914 and see who was in charge'], ['borders', 'Your own place', 'See what it was part of in every year since 1914'], 'compare', ['h-war', 'The slider of the war', 'Move it, and watch the front line change', 'Move it, and see how the war went']] },
+        { t: 'Play', v: ['quiz', ...GAMES, ['!', 'A random article', 'Open one of the people by chance', 'Meet someone new']] },
+        { t: 'Try something out', v: ['born', ['day', 'Your birthday', 'Pick any date since 1914 and see who was in charge'], ['borders', 'Your own place', 'See what it was part of in every year since 1914'], 'compare', ['h-war', 'The slider of the war', 'Move it, and watch the front line change', 'Move it, and see how the war went']] },
         { t: 'Explore', v: ['tours', 'galaxy', ['assembly', 'The hall of the National Assembly', 'Point at a seat and see who sits there']] }
       ],
-      soon: 'The quiz is the only real game so far.', ks: 'The quiz is the only real game so far.' },
+      soon: 'There is no game yet on animals, food, music or sport: the articles on them come first.', ks: 'There is no game yet about animals, food, music or sport.' },
 
     { i: 'dictionary', n: 'Dictionary', d: 'M0 3 11 6V23L0 20ZM24 3 13 6V23L24 20Z',
       s: 'Words in Nigerian languages, hard words and short names.', k: 'How do you say it? What does it mean?',
@@ -114,17 +118,25 @@
       s: 'Every page also has a Kids version, with shorter texts in simple words.', k: 'Start here!',
       g: [
         { t: 'Look around', v: [['tours', 'Walk through the past', 'Climb a pyramid of groundnuts or see a new flag go up'], ['states', 'The map of Nigeria', 'Press a state and read about it'], ['galaxy', 'The galaxy', 'Follow the lines from star to star']] },
-        { t: 'Find out', v: [['history', 'The story of Nigeria', 'How it began, in short chapters'], ['peoples', 'The peoples of Nigeria', 'A family tree of languages, and a map'], ['dictionary', 'How do you say it?', 'Words in Hausa, Igbo, Yoruba and six more languages'], ['words', 'Hard words', 'What they mean']] },
-        { t: 'Play', v: ['quiz', ['day', 'Your birthday', 'Who led Nigeria on the day you were born?'], ['!', 'Surprise me', 'Meet someone new']] },
+        { t: 'Find out', v: [['history', 'The story of Nigeria', 'How it began, in short chapters'], ['governed', 'Who decides in Nigeria?', 'Whose job is it? A hole in the street, a dirty market'], ['peoples', 'The peoples of Nigeria', 'A family tree of languages, and a map'], ['dictionary', 'How do you say it?', 'Words in Hausa, Igbo, Yoruba and six more languages'], ['words', 'Hard words', 'What they mean']] },
+        { t: 'Play', v: ['quiz', ...GAMES, ['born', 'The year you were born', 'Who was in charge? What did petrol cost?'], ['day', 'Your birthday', 'Who led Nigeria on the day you were born?'], ['!', 'Surprise me', 'Meet someone new']] },
         { t: 'Did you know?', page: 1, v: 'states' }
       ] }
   ];
   const by = {}; S.forEach(s => { by[s.i] = s; });
 
   /** the subject under which each section stands in the first place: its menu is marked while the reader is there */
-  const HOME = { history: 'history', timeline: 'history', day: 'history', tours: 'history', coups: 'history', states: 'geography', borders: 'geography', atlas: 'geography', people: 'people-places', peoples: 'people-places', languages: 'people-places', governments: 'people-places', elections: 'people-places', assembly: 'people-places', cases: 'people-places', casenet: 'people-places', sectors: 'people-places', critics: 'people-places', journalists: 'people-places', compare: 'people-places', quiz: 'games', words: 'dictionary', dictionary: 'dictionary', 'dictionary-spoken': 'dictionary', 'dictionary-short': 'dictionary', 'dictionary-count': 'dictionary', word: 'dictionary' };
+  const HOME = { history: 'history', timeline: 'history', day: 'history', born: 'history', tours: 'history', coups: 'history', newspapers: 'history', states: 'geography', borders: 'geography', atlas: 'geography', people: 'people-places', peoples: 'people-places', languages: 'people-places', governments: 'people-places', governed: 'people-places', elections: 'people-places', assembly: 'people-places', cases: 'people-places', cost: 'people-places', casenet: 'people-places', sectors: 'people-places', critics: 'people-places', journalists: 'people-places', compare: 'people-places', quiz: 'games', words: 'dictionary', dictionary: 'dictionary', 'dictionary-spoken': 'dictionary', 'dictionary-short': 'dictionary', 'dictionary-count': 'dictionary', word: 'dictionary' };
+  HOME.game = 'games'; GAMES.forEach(g => { HOME[g[0]] = 'games'; });
   N.subjectOf = (page, arg) => (page === 'subject' ? arg : HOME[page] || '');
 
+  /* A subject that has no articles of its own yet has `wait`: what is on the way, in Standard and in Kids. It says "Coming soon" wherever it is named, its menu is a short note, and its page
+     gathers what the rest of the encyclopedia tells until then (`s` and `k` say what that is). When its articles come, take `wait` away and look at `s`, `k`, `soon` and `ks` again.
+     `more` is for a subject that can be used and will grow: the heading of its last part, which its menu says too */
+  const LATER = 'Coming soon', name = s => (s.wait ? '<span class="sj-nm">' + s.n + ' <small>' + LATER + '</small></span>' : s.n);
+  /** the line of a subject, as words and with the mark */
+  N.subjectLine = (s, kids) => (s.wait ? LATER + ': ' + s.wait[kids ? 1 : 0] : kids ? s.k : s.s);
+  const line = (s, kids) => (s.wait ? '<span class="sj-tag">' + LATER + '</span><span class="sj-what">: ' + s.wait[kids ? 1 : 0] + '</span>' : kids ? s.k : s.s);
   const sign = (s, cls) => '<svg class="' + (cls || 'sj-sign') + '" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' + s.d + '"/></svg>';
   /** an entry in full: { go, n, s, ev, word } */
   function entry(x) {
@@ -146,9 +158,12 @@
   const groups = s => s.g.filter(g => !g.page).map(g => '<div><h3>' + g.t + '</h3><ul>' + g.v.map(entry).map(e => '<li' + (e.std ? ' class="std"' : '') + '>' + link(e, esc(e.n)) + '</li>').join('') + '</ul></div>').join('');
   const all = s => '<a class="sj-all" href="#subject-' + s.i + '">' + sign(s) + '<span>' + (s.i === 'kids' ? 'The page for kids' : 'All of ' + s.n) + '</span></a>';
 
+  const note = s => '<div class="sj-note"><p class="sj-later">' + sign(s) + LATER + '</p><p>' + s.soon + '</p><p><a href="#subject-' + s.i + '">What you can read until then</a></p></div>';
+  const inside = s => (s.wait ? note(s) : all(s) + '<div class="sj-cols">' + groups(s) + '</div>' + (s.more ? '<p class="sj-grow">' + s.more + '.</p>' : ''));
+
   /** the row in the top bar: a button for each subject, with its menu under it, and the galaxy */
   N.subjectBar = function (nav) {
-    nav.innerHTML = '<ul class="sj-bar">' + S.map(s => '<li><button type="button" data-sj="' + s.i + '" aria-expanded="false" aria-controls="sj-' + s.i + '">' + s.n + '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1 5 5 9 1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><div class="sj-menu" id="sj-' + s.i + '" hidden><div class="sj-in">' + all(s) + '<div class="sj-cols">' + groups(s) + '</div></div></div></li>').join('') + '<li><a href="#galaxy">Galaxy</a></li></ul>';
+    nav.innerHTML = '<ul class="sj-bar">' + S.map(s => '<li><button type="button" data-sj="' + s.i + '" aria-expanded="false" aria-controls="sj-' + s.i + '">' + name(s) + '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1 5 5 9 1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><div class="sj-menu" id="sj-' + s.i + '" hidden><div class="sj-in">' + inside(s) + '</div></div></li>').join('') + '<li><a href="#galaxy">Galaxy</a></li></ul>';
     const buttons = N.$$('[data-sj]', nav), menu = b => b.nextElementSibling;
     const shut = function (back) {
       buttons.forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') return; b.setAttribute('aria-expanded', 'false'); menu(b).hidden = true; if (back) b.focus(); });
@@ -179,7 +194,7 @@
   N.subjectSheet = function (rows) {
     const one = id => { const x = rows.find(r => r[0] === id); return '<a href="#' + id + '">' + x[1] + '</a>'; };
     return '<p class="sj-quick">' + ['home', 'galaxy', 'find', 'notebook', 'about'].map(one).join('') + '</p>' +
-      S.map(s => '<details data-sj="' + s.i + '"><summary>' + sign(s) + s.n + '</summary>' + all(s) + '<div class="sj-cols">' + groups(s) + '</div></details>').join('') +
+      S.map(s => '<details data-sj="' + s.i + '"><summary>' + sign(s) + name(s) + '</summary>' + inside(s) + '</details>').join('') +
       '<details class="sj-every"><summary>Every page from A to Z</summary><ul>' + az(rows).map(r => '<li><a href="#' + r[0] + '">' + r[1] + '<small>' + r[2] + '</small></a></li>').join('') + '</ul></details>';
   };
   N.subjectPress = press;
@@ -193,7 +208,7 @@
   /* ---------- the nine subjects as a network map, for the first page ---------- */
   /** Nigeria in the middle, which leads on into the galaxy, and an arm for each subject; css/site.css makes nine buttons of it on a phone */
   N.subjectMap = function (kids) {
-    const arm = s => '<li class="mm-g"><a href="#subject-' + s.i + '"><span class="orb">' + sign(s) + '</span><span class="say"><b>' + s.n + '</b><small>' + (kids ? s.k : s.s) + '</small></span></a></li>', side = (c, list) => '<ul class="mm-col ' + c + '">' + list.map(arm).join('') + '</ul>';
+    const arm = s => '<li class="mm-g' + (s.wait ? ' later' : '') + '"><a href="#subject-' + s.i + '"><span class="orb">' + sign(s) + '</span><span class="say"><b>' + s.n + '</b><small>' + line(s, kids) + '</small></span></a></li>', side = (c, list) => '<ul class="mm-col ' + c + '">' + list.map(arm).join('') + '</ul>';
     return '<div class="mm root fan sj-map"><svg class="mm-wires" aria-hidden="true"></svg>' + side('l', S.slice(0, 5)) +
       '<a class="mm-mid" href="#galaxy"><span class="orb"></span><span class="mm-name"><b>Nigeria</b><small>Enter the galaxy</small></span></a>' + side('r', S.slice(5)) + '</div>';
   };
@@ -204,7 +219,7 @@
     const p = /^p-/.test(e.go) && N.byId[e.go.slice(2)], t = /^tour-/.test(e.go) ? e.go : e.go === 'tours' ? 'tour-theatre' : '';
     return '<li>' + link(e, (p ? N.face(p) : t ? '<img src="' + N.photo({ i: t }) + '" alt="" width="720" height="405" loading="lazy">' : '') + '<span><b>' + esc(e.n) + '</b><small>' + esc(e.s) + '</small></span>', p ? 'has-face' : t ? 'has-pic' : '') + '</li>';
   }
-  function group(g) {
+  function group(g, h) {
     let inner;
     const chips = list => '<ul class="chips">' + list.map(c => '<li>' + link({ go: c[0], word: c[2] }, esc(c[1])) + '</li>').join('') + '</ul>';
     if (g.html) inner = g.html(N.kids());
@@ -215,7 +230,7 @@
       const rnd = g.v === 'states' && N.random(N.seed('kids' + N.today)), list = rnd ? N.world.states.map(s => [rnd(), s]).sort((a, b) => a[0] - b[0]).slice(0, 6).map(x => ({ go: 's-' + x[1].i, n: x[1].n, s: x[1].k })) : g.v.map(entry).filter(e => !(N.kids() && e.std));
       inner = '<ul class="sj-list">' + list.map(row).join('') + '</ul>';
     }
-    return '<section' + (g.cls ? ' class="' + g.cls + '"' : '') + '>' + (g.t ? '<h2>' + g.t + '</h2>' : '') + inner + '</section>';
+    return '<section' + (g.cls ? ' class="' + g.cls + '"' : '') + '>' + (g.t ? '<' + h + '>' + g.t + '</' + h + '>' : '') + inner + '</section>';
   }
   N.pages.subject = function (el, id) {
     const s = by[id], kids = N.kids();
@@ -223,9 +238,9 @@
     const level = s.i === 'kids' ? '<p><button type="button" class="btn main" data-level="' + (kids ? 'std' : 'kids') + '">' + (kids ? 'Back to the Standard pages' : 'Turn on the Kids pages') + '</button></p>' : '';
     /* whoever has begun to read the history finds the chapter to go on with */
     const next = s.i === 'history' ? N.told.next() : null, on = next === null ? '' : '<p><a class="btn main" href="#h-' + N.world.chapters[next].i + '">Go on with chapter ' + (next + 1) + '</a></p>';
-    el.innerHTML = '<div class="wrap page sj"><p class="crumb"><a href="#subjects">Subjects</a></p><h1>' + sign(s) + s.n + '</h1><p class="sj-lead">' + (kids ? s.k : s.s) + '</p>' + level + on +
-      s.g.map(group).join('') + (s.soon ? '<section class="sj-soon"><h2>Still missing</h2><p>' + (kids ? s.ks : s.soon) + '</p></section>' : '') +
-      '<nav class="sj-more" aria-label="Other subjects"><h2>Other subjects</h2><ul class="chips">' + S.filter(x => x !== s).map(x => '<li><a href="#subject-' + x.i + '">' + x.n + '</a></li>').join('') + '</ul></nav></div>';
+    el.innerHTML = '<div class="wrap page sj"><p class="crumb"><a href="#subjects">Subjects</a></p><h1>' + sign(s) + s.n + '</h1>' + (s.wait ? '<div class="sj-wait"><h2>' + LATER + '</h2><p>' + (kids ? s.ks : s.soon) + '</p></div><h2>What you can read until then</h2><p class="sj-lead">' : '<p class="sj-lead">') + (kids ? s.k : s.s) + '</p>' + level + on +
+      s.g.map(g => group(g, s.wait ? 'h3' : 'h2')).join('') + (s.soon && !s.wait ? '<section class="sj-soon"><h2>' + (s.more || 'Still missing') + '</h2><p>' + (kids ? s.ks : s.soon) + '</p></section>' : '') +
+      '<nav class="sj-more" aria-label="Other subjects"><h2>Other subjects</h2><ul class="chips">' + S.filter(x => x !== s).map(x => '<li><a href="#subject-' + x.i + '">' + name(x) + '</a></li>').join('') + '</ul></nav></div>';
     const parts = N.$$('.sj > section', el); s.g.forEach((g, i) => { if (g.draw) g.draw(parts[i]); });
     N.$('.sj', el).addEventListener('click', function (e) {
       const b = e.target.closest('[data-level]');
@@ -236,8 +251,8 @@
   const DOORS = [['people', 'C'], ['states', 'M'], ['governments', 'B'], ['assembly', 'M'], ['timeline', 'B'], ['day', 'C'], ['galaxy', 'M'], ['quiz', 'C'], ['words', 'B']];
   N.pages.subjects = function (el) {
     const kids = N.kids();
-    el.innerHTML = '<div class="wrap page sj"><h1>Subjects</h1><p class="sj-lead">' + (kids ? 'Pick one and see what is in it.' : 'The encyclopedia began with government, and that is still its fullest part. The peoples and their languages came next. Science, the arts and sport have only begun.') + '</p>' +
-      '<ul class="sj-tiles">' + S.map(s => '<li><a href="#subject-' + s.i + '">' + sign(s) + '<span><b>' + s.n + '</b><small>' + (kids ? s.k : s.s) + '</small></span></a></li>').join('') + '</ul>' +
+    el.innerHTML = '<div class="wrap page sj"><h1>Subjects</h1><p class="sj-lead">' + (kids ? 'Pick one and see what is in it.' : 'The encyclopedia began with government, and that is still its fullest part. The peoples and their languages came next. Science, the arts and sport are coming soon.') + '</p>' +
+      '<ul class="sj-tiles">' + S.map(s => '<li><a href="#subject-' + s.i + '">' + sign(s) + '<span><b>' + s.n + '</b><small>' + line(s, kids) + '</small></span></a></li>').join('') + '</ul>' +
       '<section><h2>Nine more ways in</h2><ul class="doors">' + DOORS.map(([id]) => { const n = N.nav.find(x => x[0] === id); return '<li><a href="#' + id + '"><canvas data-door="' + id + '" aria-hidden="true"></canvas><b>' + n[1] + '</b><span>' + n[2] + '</span></a></li>'; }).join('') + '</ul></section></div>';
     N.extra('map.json').then(map => N.$$('[data-door]', el).forEach(d => N.weaveLater(d, () => N.door(d, d.dataset.door, DOORS.find(x => x[0] === d.dataset.door)[1], map)))).catch(() => 0);
   };

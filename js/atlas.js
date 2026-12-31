@@ -39,7 +39,7 @@
       '<div class="pickers"><label>Date<input type="date" class="date" min="1914-01-01" max="' + N.today + '"></label><button type="button" class="btn lite" data-by="-1">A year back</button><button type="button" class="btn lite" data-by="1">A year on</button></div>' +
       '<label class="vh" for="dayr">Year</label><input id="dayr" type="range" min="1914" max="' + N.num('now').toFixed(3) + '" step="0.0833">' +
       '<ul class="chips">' + PRESETS.map(x => '<li><button type="button" data-d="' + (x[0] === 'now' ? N.today : x[0]) + '">' + x[1] + '</button></li>').join('') + '</ul>' +
-      '<p class="when" aria-live="polite"></p><p class="rule"></p><ul class="top3"></ul><div class="map-two' + (md ? '' : ' day-two') + '"><div><div class="map fill day-map"></div><p class="small soft note"></p></div><div class="who"></div>' + (md ? '' : list) + '</div></div>';
+      '<p class="when" aria-live="polite"></p><p class="rule"></p><ul class="top3"></ul><div class="map-two' + (md ? '' : ' day-two') + '"><div><div class="map fill day-map"></div><p class="small soft note"></p></div><div class="who"></div>' + (md ? '' : list) + '</div><section class="np-day"></section></div>';
     const $ = s => N.$(s, el), range = $('#dayr'), date = $('.date');
     const iso = y => { const Y = Math.floor(y), D = new Date(Date.UTC(2000, 0, 1 + Math.round((y - Y) * 366))); return Y + '-' + String(D.getUTCMonth() + 1).padStart(2, '0') + '-' + String(Math.min(D.getUTCDate(), D.getUTCMonth() === 1 ? 28 : 31)).padStart(2, '0'); };
     let land = null, told = '', wait = 0;
@@ -57,8 +57,8 @@
       if (from !== date) date.value = day;
       N.$$('[data-d]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.d === day));
       /* while the slider moves, the list waits until it stands still */
-      clearTimeout(wait); if (from === range) wait = setTimeout(() => el.contains(range) && years(day), 180); else years(day);
-      $('.when').textContent = N.fmt(day);
+      clearTimeout(wait); if (from === range) wait = setTimeout(() => { if (el.contains(range)) { years(day); N.papersOn(day, $('.np-day')); } }, 180); else years(day);
+      $('.when').textContent = N.fmt(day); $('.np-day').dataset.d = day; if (from !== range) N.papersOn(day, $('.np-day')); else $('.np-day').innerHTML = '';
       const era = N.world.eras.find(e => N.num(e.a) <= d && d < (e.b === 'now' ? 9999 : N.num(e.b)));
       $('.rule').innerHTML = '<b>' + N.kindName[rule] + '.</b> ' + (era ? 'This day falls in the period “<a href="#e-' + era.i + '">' + esc(era.t) + '</a>”.' : '');
       const top = N.on(N.offices.leaders.t, d).concat(N.on(N.offices.vice.t, d), N.on(N.offices['senate-president'].t, d), N.on(N.offices.speaker.t, d));

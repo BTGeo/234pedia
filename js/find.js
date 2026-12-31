@@ -226,6 +226,8 @@
     if (p.nat) { const n = p.nat, f = N.nat.t[N.nat.way(n)[0]][1]; put(n.s.length > 1 ? 'States' : 'State', n.s.slice(0, 8).map(st).join(', ') + (n.s.length > 8 ? ' and ' + (n.s.length - 8) + ' more' : '')); put('Language', esc(n.l)); put('Family', esc(f)); put('Also called', esc((n.o || []).slice(0, 6).join(', '))); return { rows, links: '<a class="btn lite" href="#peoples-' + n.i + '">In the language tree</a>' }; }
     if (/^case-/.test(p.id)) { const c = N.world.cases.find(x => 'case-' + x.i === p.id); put('When', esc(c.w)); put('Named', c.p.map(i => '<a href="#p-' + i + '">' + esc(N.byId[i].n.replace(/ \(.*\)/, '')) + '</a>').join(', ')); put('Money', esc(c.m)); put('How it ended', esc(N.caseKind(c.y))); put('Where it stands', esc(c.o)); return { rows, note: c.y === 'accused' || c.y === 'trial' ? 'This is an accusation. No court has found anybody guilty of it.' : '' }; }
     if (/^sector-/.test(p.id)) { N.world.sect.find(x => 'sector-' + x[0] === p.id)[5].forEach(f => put(f[0], esc(f[1]))); return { rows, open: 'Read the article' }; }
+    if (/^rule-/.test(p.id)) { const r = N.world.rule.find(x => 'rule-' + x[0] === p.id); put('Part of', '<a href="#governed">' + (N.kids() ? 'Who decides in Nigeria?' : 'How Nigeria is governed') + '</a>'); if (!N.kids()) put('In it', esc(r[3])); return { rows, open: 'What the law says, and what happens' }; }
+    if (/^paper-/.test(p.id)) { const c = N.world.npe.find(x => 'paper-' + x.i === p.id), w = N.world.npp.find(x => x.i === c.p); put('Day', N.fmt(c.d)); put('Paper', esc(w.n)); put('Whose paper', N.rich(N.kids() ? w.k : w.s)); return { rows, note: 'What the page says is the word of the paper. What followed stands beside it.' }; }
     if (/^coup-/.test(p.id)) { const c = N.world.coups.find(x => 'coup-' + x.i === p.id); put('Day', esc(c.w)); put('Against', N.rich(c.fa)); put(c.y === 'plot' ? 'Accused' : 'By', N.rich(c.fb)); put('Deaths', N.rich(c.fd)); put(c.y === 'plot' ? 'What came of it' : 'How it ended', N.rich(c.fo)); return { rows, note: c.y === 'plot' ? 'This is an accusation. Whether there was a plot is not proven.' : '' }; }
     if (p.star) {
       const n = p.star, other = e => (e.a === n ? e.b : e.a), near = n.e.slice().sort((a, b) => (a.auto ? 1 : 0) - (b.auto ? 1 : 0) || other(b).e.length - other(a).e.length).map(other).filter((x, i, l) => l.indexOf(x) === i).slice(0, 6);
@@ -386,6 +388,7 @@
     ['People', ['How old is Yakubu Gowon?', 'Where was Nnamdi Azikiwe born?', 'How did Sani Abacha die?', 'What did critics say about Muhammadu Buhari?']],
     ['Offices', ['Who was president in 1983?', 'Who is the governor of Kano?', 'Who was the longest serving minister of finance?', 'Who was the first woman governor?']],
     ['History', ['Why did the civil war start?', 'How many coups were there in Nigeria?', 'What happened in 1966?', 'When did Nigeria become independent?']],
+    ['Government', ['How does a bill become a law?', 'What is the exclusive list?', 'How can a president be impeached?', 'Which court is the highest?']],
     ['Places and peoples', ['When was Rivers State created?', 'Which ethnic groups live in Plateau?', 'Where do the Tiv live?', 'What is the capital of Nigeria?']]
   ];
   function front(el) {

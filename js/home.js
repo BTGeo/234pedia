@@ -154,7 +154,7 @@
     <p>${kids ? 'Each strip is one leader. The first one, on the left, came in 1914. The last one, on the right, leads Nigeria today. Very thin strips have no room for a shape. Move the slider to read about them.' : 'Each strip is one leader, from 1914 on the left to today on the right. The thinnest strips have no room for a shape. Move the slider to read how each leader came to power.'}</p>${N.legend('Width', kids)}</details>
 </section>
 <section class="sec sj-home"><div class="wrap">
-  <header><h2>Nine subjects</h2><p>${kids ? 'Pick one and see what is in it.' : 'Everything in the encyclopedia, sorted. Some subjects are full, and some have only begun.'} <a href="#subjects">More ways in</a></p></header>
+  <header><h2>Nine subjects</h2><p>${kids ? 'Pick one and see what is in it.' : 'Everything in the encyclopedia, sorted. Some subjects are full, and some are coming soon.'} <a href="#subjects">More ways in</a></p></header>
   ${N.subjectMap(kids)}
 </div></section>
 <section class="sec now-band"><div class="wrap two">

@@ -11,8 +11,9 @@
     let m;
     if (/^(home|notebook)$/.test(raw)) return '';
     if ((m = /^(h-.+?)--/.exec(raw))) return m[1];
-    if ((m = /^(day|states|find|peoples|languages|casenet)-/.exec(raw))) return m[1];
+    if ((m = /^(day|states|find|peoples|languages|casenet|game-pairs)-/.exec(raw))) return m[1];
     if (/^b-/.test(raw)) return 'borders';
+    if ((m = /^born-(\d{4})$/.exec(raw))) return +m[1] >= 1914 && m[1] <= N.today.slice(0, 4) ? raw : 'born';
     if ((m = /^star-(.+)$/.exec(raw))) { return own(m[1]) || /^(gov-|st-|era-|t-\d{4})/.test(m[1]) ? 'galaxy' : raw; }
     if ((m = /^(election-\d{4})-/.exec(raw))) return m[1];
     if ((m = /^atlas-(.+)$/.exec(raw))) { const w = m[1].replace(/-(1?\d)$/, ''); return N.atlasMaps.concat(N.atlasFigures).some(x => x[0] === w) ? 'atlas-' + w : 'atlas'; }
@@ -21,15 +22,15 @@
   N.shareLink = raw => { const d = door(raw); return SITE + (d ? 'read/' + encodeURIComponent(d) + '.html' + (d === raw ? '' : '#' + raw) : ''); };
   /** what the page is called; one entry of a long list has its own name */
   function title() {
-    const id = here.slice(kind.length + 1), of = { case: N.world.cases, coup: N.world.coups, j: Object.values(N.world.journ).flat() }[kind], x = of && of.find(c => c.i === id), h = N.$('h1', main);
-    return (x ? x.t : h.textContent.replace(/\s+/g, ' ').trim()) + ', +234pedia';
+    const id = here.slice(kind.length + 1), of = { case: N.world.cases, coup: N.world.coups, paper: N.world.npe, j: Object.values(N.world.journ).flat() }[kind], x = of && of.find(c => c.i === id), h = N.$('h1', main);
+    return (x ? (kind === 'paper' ? '“' + x.t + '”, ' + N.fmt(x.d) : x.t) : h.textContent.replace(/\s+/g, ' ').trim()) + ', +234pedia';
   }
   const ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 15V3.500M7.500 7.500 12 3l4.500 4.500M5 12v8.500h14V12" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function place() {
     N.$$('.sh', main).forEach(x => x.remove());
     const h = N.$('h1', main); if (!h || !door(here) || kind === 'lost') return;
     let at = N.$('.hy-when', main) || h; const p = at.nextElementSibling;
-    if (at === h && p && p.tagName === 'P' && !p.matches('.wait')) at = p;
+    if (at === h && p && (p.matches('.sj-wait') || (p.tagName === 'P' && !p.matches('.wait')))) at = p;
     /* where the map or the list has to stand high in the window, the button stands beside the title */
     const side = /^(states|borders|b|day)$/.test(kind); if (side) at = h;
     at.insertAdjacentHTML(side ? 'beforebegin' : 'afterend', '<div class="sh' + (side ? ' side' : '') + '"><button type="button" class="btn lite sh-go" aria-expanded="false">' + ICON + '<span>Share</span></button><div class="sh-box" hidden></div></div>');

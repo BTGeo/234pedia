@@ -363,7 +363,7 @@
     N.$$('.mm-g', map).forEach(function (sec) {
       const c = sec.dataset.k ? N.cats[+sec.dataset.k].c : 'var(--thread)', dots = N.$$('.orb', sec); let y = 0;
       dots.forEach(function (d) {
-        const q = d.getBoundingClientRect(), a = d.closest('a'), cls = a.parentNode.classList.contains('q') ? 'q' : ''; y = q.top + q.height / 2 - b.top;
+        const q = d.getBoundingClientRect(), a = d.closest('a'), cls = /\b(q|later)\b/.test(a.parentNode.className) ? 'q' : ''; y = q.top + q.height / 2 - b.top;
         if (two) { const x = q.left - b.left > cx ? q.left - b.left : q.right - b.left, dx = x - cx; add('M' + r(cx) + ' ' + r(cy) + 'C' + [cx + dx * 0.55, cy, x - dx * 0.42, y, x, y].map(r).join(' '), c, a.dataset.e, cls); }
         else add('M' + r(cx) + ' ' + r(y - 14) + 'q0 14 14 14H' + r(q.left - b.left), c, a.dataset.e, cls);
       });

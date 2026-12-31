@@ -160,9 +160,9 @@
     const named = ' ' + N.plain(N.bare(e.t + ' ' + text).replace(/['’]s\b/g, '')) + ' ';
     const more = kids || sort === 'harm' ? [] : (e.p || []).map(p => D.who[p]).filter(w => !text.includes('[[' + goal(w) + '|') && !named.includes(' ' + N.plain(w.n.split(' ').pop()) + ' '));
     const where = (e.pl || []).map(p => D.pl[p][0]);
-    return '<li class="hy-ev" id="hy-e' + i + '"><span class="hy-dot" title="' + esc(kind(e.k)) + '">' + sign(e.k) + '</span><div><p class="hy-at"><time class="num">' + at(e.d) + '</time>' + (where.length ? '<span>' + esc(where.join(', ')) + '</span>' : '') + '<span class="vh">' + esc(kind(e.k)) + '</span></p><h3 tabindex="-1">' + esc(e.t) + '</h3>' +
+    return '<li class="hy-ev" id="hy-e' + i + '"><span class="hy-dot" title="' + esc(kind(e.k)) + '">' + sign(e.k) + '</span><div><p class="hy-at"><time class="num">' + at(e.d) + '</time>' + (where.length ? '<span>' + esc(where.join(', ')) + '</span>' : '') + '<span class="vh">' + esc(kind(e.k)) + '</span>' + N.sure(e.v, 'event', N.sureNote(e)) + '</p><h3 tabindex="-1">' + esc(e.t) + '</h3>' +
       text.split('\n').map(p => '<p>' + N.rich(p) + '</p>').join('') +
-      (e.q && !kids ? '<p class="hy-q"><b>Not certain</b> ' + N.rich(e.q) + '</p>' : '') +
+      (e.q && !kids ? '<p class="hy-q"><b>Not certain</b> ' + N.rich(e.q) + '</p>' : '') + N.paperLine(e.d) +
       (more.length ? '<p class="hy-with">People: ' + more.map(w => link(goal(w), esc(w.n))).join(', ') + '</p>' : '') +
       (kids ? '' : sources(D, e.x)) + '</div></li>';
   }

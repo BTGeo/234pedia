@@ -14,7 +14,7 @@
       '<label class="half">State<select name="s">' + opt('', 'Every state', f.s) + N.world.states.map(s => opt(s.i, s.n, f.s)).join('') + '<optgroup label="Former regions and states">' + N.world.former.map(s => opt(s.i, s.n, f.s)).join('') + '</optgroup></select></label>' +
       '<label class="half">Party<select name="y">' + opt('', 'Every party', f.y) + opt('Military', 'Military', f.y) + parties.map(y => opt(y, y + ', ' + N.partyNames[y], f.y)).join('') + '</select></label>' +
       '<label class="half">Period<select name="e">' + opt('', '1914 to today', f.e) + N.world.eras.map(e => opt(e.i, N.years(e), f.e)).join('') + '</select></label>' +
-      '<label class="half">Show<select name="w">' + [['', 'Everyone'], ['now', 'In office now'], ['f', 'Women'], ['x', 'With a long biography'], ['d', 'Where sources differ']].map(x => opt(x[0], x[1], f.w)).join('') + '</select></label>' +
+      '<label class="half">Show<select name="w">' + [['', 'Everyone'], ['now', 'In office now'], ['f', 'Women'], ['x', 'With a long biography'], ['vo', 'An office on official record'], ['v1', 'An office from one source'], ['vw', 'An office only from Wikipedia'], ['d', 'A disputed office']].map(x => opt(x[0], x[1], f.w)).join('') + '</select></label>' +
       '<label class="half">Order<select name="by">' + [['rank', 'Highest office first'], ['name', 'By name'], ['new', 'Latest first'], ['old', 'Earliest first']].map(x => opt(x[0], x[1], f.by)).join('') + '</select></label></form>' +
       '<div class="az" role="group" aria-label="First letter"></div><p class="count" role="status"></p><div class="out"></div></div>';
     const $ = s => N.$(s, el), form = $('.filters');
@@ -22,7 +22,7 @@
       let list = N.people;
       if (f.q.trim()) { const hit = new Set(N.search(f.q).filter(x => x.p).map(x => x.p)); list = list.filter(p => hit.has(p)); }
       const era = f.e && N.eras[f.e], a = era && N.num(era.a), b = era && N.num(era.b);
-      const okay = t => (!f.o || t.o === f.o) && (!f.s || t.s === f.s) && (!f.y || (t.y || '').split(/, (?:later )?/).includes(f.y)) && (!era || (t.A != null && t.A < b && (t.B == null ? t.A : t.B) > a)) && (f.w !== 'now' || t.b === 'now') && (f.w !== 'd' || t.c === 0);
+      const okay = t => (!f.o || t.o === f.o) && (!f.s || t.s === f.s) && (!f.y || (t.y || '').split(/, (?:later )?/).includes(f.y)) && (!era || (t.A != null && t.A < b && (t.B == null ? t.A : t.B) > a)) && (f.w !== 'now' || t.b === 'now') && (f.w[0] !== 'v' || t.v === f.w[1]) && (f.w !== 'd' || t.v === 'd');
       return list.filter(p => p.t.some(okay) && (f.w !== 'f' || p.f) && (f.w !== 'x' || p.x));
     }
     function draw() {
@@ -60,7 +60,7 @@
   N.linkTo = link;
   /** a table of terms: who, what and when */
   N.termTable = function (terms, what) {
-    return '<table class="tbl"><thead><tr><th>Name</th>' + (what ? '<th>' + what[0] + '</th>' : '') + '<th class="in">In office</th></tr></thead><tbody>' + terms.map(t => '<tr><td>' + link(t) + (t.c === 0 ? ' <span class="soft small">sources differ</span>' : '') + '</td>' + (what ? '<td>' + what[1](t) + '</td>' : '') + '<td class="in num">' + (t.d === 'e' ? 'about ' : '') + N.span(t.a, t.b).replace(/^in /, '') + '</td></tr>').join('') + '</tbody></table>';
+    return '<table class="tbl"><thead><tr><th>Name</th>' + (what ? '<th>' + what[0] + '</th>' : '') + '<th class="in">In office</th></tr></thead><tbody>' + terms.map(t => '<tr><td>' + link(t) + (t.c === 0 ? ' <span class="soft small">disputed</span>' : '') + '</td>' + (what ? '<td>' + what[1](t) + '</td>' : '') + '<td class="in num">' + (t.d === 'e' ? 'about ' : '') + N.span(t.a, t.b).replace(/^in /, '') + '</td></tr>').join('') + '</tbody></table>';
   };
 
   const ABOUT = N.officeAbout = {

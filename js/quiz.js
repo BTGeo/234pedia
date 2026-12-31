@@ -7,6 +7,27 @@
   const nameOf = p => p.n.replace(/ \(.*\)/, '');
   const others = (list, not, n, key) => { const out = [], seen = new Set([key(not)]); for (const x of mix(list)) { if (!seen.has(key(x))) { seen.add(key(x)); out.push(x); } if (out.length === n) break; } return out; };
 
+  /* The events that a game may ask about, by day: none in which people were killed, none whose day is in dispute (mark d), and none about those who stand for election in 2027.
+     A new event is asked only when its day is added here */
+  const PLAY = '1914-01-01 1923-09-20 1937-11-22 1939-04-01 1944-08-26 1945-06-22 1947-01-01 1951-03-21 1953-03-31 1954-10-01 1955-01-17 1956-01-15 1956-01-28 1957-08-30 1959-03-15 1959-10-31 1960-10-01 1961-02-11 1963-08-09 1963-10-01 1966-05-24 1967-01-04 1967-05-27 1967-05-30 1970-01-15 1971-07-12 1973-01-01 1973-05-22 1975-05-28 1975-07-29 1976-02-03 1977-01-15 1978-03-29 1979-10-01 1984-03-20 1985-08-27 1986-10-16 1987-09-23 1991-08-27 1991-12-12 1993-06-12 1993-08-26 1996-10-01 1999-05-29 2001-08 2002-10-10 2003-09-27 2005-10-20 2006-03-21 2006-05-16 2006-11-03 2007-05-29 2009-06-25 2014-10-20 2015-03-28 2018-05-31 2018-06-06 2024-05-29 2024-07-11'.split(' ');
+  N.playEvents = big => N.world.events.filter(e => (!big || e.big) && e.v !== 'd' && PLAY.includes(e.d) && !/\b(1[89]|20)\d\d\b/.test(e.t));
+
+  /* The other games: address, name, what one does, the same for Kids. They are played with js/games.js, which is loaded when the first of them is opened */
+  N.games = [
+    ['ayo', 'Ayo', 'The Yoruba game of seeds and holes, against the computer or a friend', 'Move the seeds and win more than your friend'],
+    ['states', 'Find the state', 'All 36 states and Abuja, on a map without names', 'Find it on the map'],
+    ['order', 'What came first?', 'Five events or five leaders, to be put in order', 'Put five things in order'],
+    ['pairs', 'Match the words', 'Hausa, Igbo, Yoruba and six more languages, six words at a time', 'Find the words that belong together'],
+    ['letters', 'Save the cloth', 'Guess a name or a word, letter by letter, before the cloth is undone', 'Guess the word before the cloth is gone']
+  ];
+  N.pages.game = function (el, id) {
+    if (N.openGame) return N.openGame(el, id);
+    let gone = false, leave = null;
+    el.innerHTML = '<div class="wrap page"><p class="wait">Opening the game.</p></div>';
+    N.script('js/games.js').then(() => { if (!gone) leave = N.openGame(el, id); }).catch(e => { console.error(e); if (!gone) el.innerHTML = '<div class="wrap page"><h1>The game did not load</h1><p>Check the connection and open the page again.</p></div>'; });
+    return () => { gone = true; if (leave) leave(); };
+  };
+
   /* questions made from the data; each gives {q, a, w:[3 wrong], e, g:page} */
   const MAKE = {
     leader(kids) {
@@ -33,7 +54,7 @@
       return { q: 'What does “' + w.w.toLowerCase() + '” mean?', a: text(w), w: others(N.world.words, w, 3, x => x.w).map(text), e: 'You can find it in the list of words.', g: 'words', word: w.w };
     },
     order(kids) {
-      const big = N.world.events.filter(e => e.big && !/\b(19|20)\d\d\b/.test(e.t)), a = any(big), later = big.filter(e => N.num(e.d) - N.num(a.d) > (kids ? 9 : 4));
+      const big = N.playEvents(true), a = any(big), later = big.filter(e => N.num(e.d) - N.num(a.d) > (kids ? 9 : 4));
       if (later.length < 3) return null;
       return { q: 'Which of these happened first?', a: a.t, w: mix(later).slice(0, 3).map(e => e.t), e: 'It happened on ' + N.fmt(a.d) + '.', g: 'timeline', ev: a.d };
     },
@@ -66,6 +87,8 @@
     let run = memo.quiz && memo.quiz.kids === kids ? memo.quiz : null;
     const strip = (c, i, ok) => N.weaveLater(c, () => (ok ? N.paint(c, [{ x: 0, w: c.clientWidth, kind: KINDS[i % 3], name: 'quiz' + i + run.list[i].q, shape: 'Q' }], 2) : 0));
     const add = (ok, i) => { const c = document.createElement('canvas'); N.$('.loom', el).append(c); strip(c, i, ok); };
+    /* whoever draws the page anew has to call the Share button again, or it would come only with a step back and move the page */
+    const share = () => N.share.page('quiz', 'quiz');
     function start() { run = memo.quiz = { kids, list: round(kids), at: 0, right: [], opts: null, pick: null }; open(); }
     function open() {
       el.innerHTML = '<div class="wrap page"><div class="quiz"><h1>Quiz</h1><p>' + (kids ? 'Ten questions. Every right answer weaves a new strip into your cloth.' : 'Ten questions, new ones every round. Every right answer weaves one strip of cloth.') + '</p><div class="loom" role="img" aria-label="Your cloth"></div><div class="q"></div></div></div>';
@@ -96,11 +119,12 @@
       if (run.record == null) run.record = n > (N.store.best || 0) && N.store.best != null;
       N.store.best = best; N.keep();
       const say = n === 10 ? 'All ten. That is a whole cloth.' : n >= 7 ? 'A fine cloth, with ' + N.word(10 - n) + (n === 9 ? ' strip' : ' strips') + ' missing.' : n >= 4 ? 'A good start. Read a few articles and try again.' : 'The cloth is short today. The articles will help.';
-      el.innerHTML = '<div class="wrap page"><div class="quiz"><h1 tabindex="-1">' + n + ' out of ' + ROUND + '</h1><p>' + say + (run.record ? ' It is your best so far.' : ' Your best is ' + best + '.') + '</p>' + (n ? '<div class="kente"><canvas aria-hidden="true"></canvas></div>' : '') + '<p class="tools"><button type="button" class="btn main">Play again</button><a class="btn" href="#people">Read about people</a></p>' +
+      el.innerHTML = '<div class="wrap page"><div class="quiz"><h1 tabindex="-1">' + n + ' out of ' + ROUND + '</h1><p>' + say + (run.record ? ' It is your best so far.' : ' Your best is ' + best + '.') + '</p>' + (n ? '<div class="kente"><canvas aria-hidden="true"></canvas></div>' : '') + '<p class="tools"><button type="button" class="btn main">Play again</button><a class="btn" href="#subject-games">More games</a></p>' +
         (n < ROUND ? '<h2 style="margin:34px 0 8px">To read again</h2><ul>' + list.filter((q, i) => !right[i]).map(q => '<li>' + esc(q.q) + ' <b>' + esc(q.a) + '</b> <a href="#' + q.g + '">Read more</a></li>').join('') + '</ul>' : '') + '</div></div>';
       const c = N.$('.kente canvas', el);
       if (c) { const w = c.clientWidth / n, got = list.map((q, i) => i).filter(i => right[i]); N.paint(c, got.map((i, j) => ({ x: j * w, w, kind: KINDS[i % 3], name: 'quiz' + i + list[i].q, shape: 'Q' })), 2); }
-      N.$('.tools button', el).addEventListener('click', start);
+      N.$('.tools button', el).addEventListener('click', () => { start(); share(); });
+      share();
     }
     if (!run) start(); else if (run.at < ROUND) open(); else end();
   };

@@ -315,17 +315,15 @@
 
   /* ---------- how sure we are ---------- */
   N.surety = function (p) {
-    const t = p.t, open = t.filter(x => x.c === 0), one = t.filter(x => x.c === 1), rough = t.filter(x => x.d === 'e'), gone = t.filter(x => x.d === 'm' || (!x.a && !x.b)), notes = [];
+    const t = p.t, rough = t.filter(x => x.d === 'e'), gone = t.filter(x => x.d === 'm' || (!x.a && !x.b)), notes = [];
     t.forEach(x => { if (x.k) notes.push(x.l + ': ' + x.k + '.'); });
     if (gone.length) notes.push(gone.length === 1 ? 'A date is missing for ' + gone[0].l + '.' : 'Dates are missing for ' + word(gone.length) + ' offices.');
     if (rough.length) notes.push((rough.length === 1 ? 'The dates as ' + rough[0].l + ' are' : 'The dates of ' + word(rough.length) + ' offices are') + (rough.every(t => t.o === 'regmin') ? ' the years of the yearly lists. The day of the start or the end is not known.' : ' worked out from other dates, not stated by a source.'));
     if (p.b2) notes.push('Sources differ on the date of birth: ' + N.fmt(p.b) + ' or ' + N.fmt(p.b2) + '.');
     if (p.d2) notes.push('Sources differ on the date of death: ' + N.fmt(p.d) + ' or ' + N.fmt(p.d2) + '.');
     t.filter(x => x.w).forEach(x => notes.push('The source for ' + x.l + ' is a weak one.'));
-    let label = 'Sources agree', line = t.length === 1 ? 'Two or more lists give this office.' : 'Two or more lists give each of these offices.';
-    if (open.length) { label = 'Sources differ'; line = 'The sources do not agree on ' + (open.length === 1 ? open[0].l : word(open.length) + ' of the offices') + '.'; }
-    else if (one.length === t.length) { label = 'One source'; line = t.length === 1 ? 'This office rests on a single list, so treat it with care.' : 'Each office rests on a single list, so treat them with care.'; }
-    else if (one.length) { label = 'Partly checked'; line = word(one.length)[0].toUpperCase() + word(one.length).slice(1) + ' of ' + word(t.length) + ' offices rest' + (one.length === 1 ? 's' : '') + ' on a single list.'; }
+    const tally = N.sureOrder.map(v => [v, t.filter(x => x.v === v).length]).filter(x => x[1]), low = v => N.sureName(v).replace(/^./, c => c.toLowerCase());
+    const label = N.sureAll(t), line = !t.length ? '' : tally.length === 1 ? (t.length === 1 ? 'This is the mark of the one office.' : 'All ' + word(t.length) + ' offices have this mark.') : 'Of ' + word(t.length) + ' offices: ' + tally.map(x => low(x[0]) + ', ' + word(x[1])).join('; ') + '.';
     return { label, line, notes };
   };
   N.nth = nth; N.an = an; N.during = during;

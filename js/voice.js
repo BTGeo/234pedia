@@ -6,7 +6,7 @@
   const N = window.Nigeriana, main = document.getElementById('main'), DEVICE = false, synth = DEVICE && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? window.speechSynthesis : null;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   /* the pages with something to listen to: articles, not menus, maps, games or lists of names */
-  const PAGES = /^(p|s|g|e|h|n|j|journalists|critics|coups|coup|election|cases|case|sector|words|about|tour)$/;
+  const PAGES = /^(p|s|g|e|h|n|j|journalists|critics|coups|coup|newspapers|paper|election|cases|case|sector|governed|rule|words|about|tour)$/;
   const mem = () => (N.store.voice = N.store.voice || {});
 
   /* ---------- what is read ---------- */

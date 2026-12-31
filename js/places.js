@@ -38,7 +38,7 @@
   function ministers(s, kids) {
     const all = capital(), junior = N.offices['federal-capital-territory'].t.filter(t => t.o === 'minst'), now = all.concat(junior).filter(t => t.b === 'now');
     const gov = t => (t.g || []).map(g => '<a href="#g-' + g + '">' + esc(N.govs[g].t.replace(/ government$/, '').replace(/ (military|civilian)$/, ' ($1)')) + '</a>').join(', '), full = t => (t.d === 'e' ? 'about ' : '') + N.span(t.a, t.b, true).replace(/^in /, '');
-    const rows = all.map((t, i) => [N.num(t.a), '<tr><td class="num soft nr">' + (i + 1) + '</td><td>' + N.linkTo(t) + (t.c === 0 ? ' <span class="soft small">sources differ</span>' : '') + '</td><td>' + gov(t) + '</td><td class="in num">' + full(t) + '</td></tr>']);
+    const rows = all.map((t, i) => [N.num(t.a), '<tr><td class="num soft nr">' + (i + 1) + '</td><td>' + N.linkTo(t) + (t.c === 0 ? ' <span class="soft small">disputed</span>' : '') + '</td><td>' + gov(t) + '</td><td class="in num">' + full(t) + '</td></tr>']);
     if (!kids) s.act.forEach(x => rows.push([N.num(x.a), '<tr class="stood"><td></td><td>' + (x.p ? '<a href="#p-' + x.p + '">' + esc(x.n) + '</a>' : esc(x.n)) + ' <span class="small">' + esc(x.l) + (x.one ? '; one source only' : '') + '</span></td><td></td><td class="in num">' + full(x) + '</td></tr>']));
     rows.sort((x, y) => x[0] - y[0]);
     return '<h2>The minister now</h2><ul class="folk">' + now.map(t => { const p = N.byId[t.p]; return '<li><a href="#p-' + p.i + '">' + N.face(p) + '<span><b>' + N.nice(p) + '</b><small>' + esc(t.l) + ', ' + N.span(t.a, t.b, true) + '</small></span></a></li>'; }).join('') + '</ul>' +

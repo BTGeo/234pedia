@@ -118,13 +118,13 @@
   /* The pages that cover a whole subject, and the words by which people look for them. Whoever types one of these words, or the name of such a page, gets that page first;
      a word after a tilde only helps to find it */
   const EYE = {
-    'subject-history': 'history, subjects', 'subject-geography': 'geography, geographical, land, landscape', 'subject-people-places': 'people and places, politics', 'subject-science-nature': 'science, sciences, nature, scientist, scientists, animals, wildlife, plants, medicine, technology', 'subject-arts-literature': 'art, arts, literature, culture, music, books, writers, writer, poets, poet, artists, artist, novels', 'subject-sports-recreation': 'sport, sports, recreation, athletes, athlete, festivals, festival, tourism', 'subject-games': 'games', 'subject-dictionary': 'dictionary', 'subject-kids': 'kids, children, for kids, for children',
+    'subject-history': 'history, subjects', 'subject-geography': 'geography, geographical, land, landscape', 'subject-people-places': 'people and places, politics', 'subject-science-nature': 'science, sciences, nature, scientist, scientists, animals, wildlife, plants, medicine, technology', 'subject-arts-literature': 'art, arts, literature, culture, music, books, writers, writer, poets, poet, artists, artist, novels', 'subject-sports-recreation': 'sport, sports, recreation, athletes, athlete, festivals, festival, tourism', 'subject-games': 'game, games, play, play a game', 'subject-dictionary': 'dictionary', 'subject-kids': 'kids, children, for kids, for children',
     history: 'history of Nigeria, Nigerian history, colonial history', people: 'politician, politicians, person, list of people, biography, biographies, ~women', states: 'map, maps, state, zones, geopolitical zones, list of states, 36 states, local governments',
     peoples: 'tribe, tribes, ethnic group, ethnicity, ethnicities, language, languages, language family, language families, language tree, family tree, nations', languages: 'language map, map of languages, languages map, linguistic map, ethnic map, tribal map, map of tribes, map of ethnic groups, ethnolinguistic map, where languages are spoken, map, maps, ~language, ~languages', borders: 'map, maps, border, boundary, boundaries, old maps, provinces, regions, state creation, creation of states, how states were created',
     atlas: 'atlas, map, maps, world atlas, atlas of Nigeria, map of Nigeria, thematic map, physical map, political map, satellite, satellite picture, own map, blank map, colour the map',
-    governments: 'government, regime, regimes, administrations, cabinet, cabinets', assembly: 'parliament, seats, senator, senators, House of Representatives, house of reps, lawmakers, legislators, legislature', timeline: 'dates, events, chronology, time line', day: 'date, birthday, birthdays, today, on this day, who was in charge',
-    tours: 'tour, virtual tour, virtual tours, 3d, virtual reality, vr, walk', galaxy: 'mind map, connections, network, who holds power', quiz: 'questions, ~test, game, games, play', words: 'glossary, dictionary, definitions, word', dictionary: 'translate, translation, translations, translator, vocabulary, words, hausa words, igbo words, yoruba words, learn hausa, learn igbo, learn yoruba, hausa dictionary, igbo dictionary, yoruba dictionary, ~hausa, ~igbo, ~yoruba, ~language', 'dictionary-spoken': 'pidgin, pidgin english, nigerian pidgin, nigerian english, broken english, slang, slangs, nigerian slang, street language', 'dictionary-short': 'abbreviation, abbreviations, acronym, acronyms, initials, letters, full meaning', 'dictionary-count': 'numbers, numerals, counting, count, one to ten, 1 to 10, count to 10',
-    elections: 'election, elections, vote, votes, voting, voter, voters, turnout, presidential election, presidential elections, general election, general elections, election results, results, INEC, ballot, polls, 2027 election', coups: 'coup, coups, plot, plots, coups in Nigeria, putsch, overthrow, mutiny, treason, military takeover, military coup, military coups', cases: 'corruption, corrupt, scandal, scandals, corruption cases, fraud, bribe, bribes, bribery, embezzlement, looting, money laundering, EFCC, ICPC, trial, trials, stolen money', sectors: 'industry, industries, sector, sectors, economy, economic, ~business, GDP, gross domestic product, jobs, manufacturing', casenet: 'connections, connected, godfather, godfathers, links between politicians', critics: 'critic, critics, criticism, opposition, activist, activists', journalists: 'journalist, journalism, press, media, reporter, reporters, newspaper, newspapers, editors',
+    governments: 'government, regime, regimes, administrations, cabinet, cabinets', assembly: 'parliament, seats, senator, senators, House of Representatives, house of reps, lawmakers, legislators, legislature', timeline: 'dates, events, chronology, time line', born: 'year of birth, birth year, born in, petrol price, price of petrol, fuel price, fuel, pump price, minimum wage, wage, wages, salary, inflation, prices, cost of living, exchange rate, naira to dollar, dollar, population, how much was petrol', day: 'date, birthday, birthdays, today, on this day, who was in charge',
+    tours: 'tour, virtual tour, virtual tours, 3d, virtual reality, vr, walk', galaxy: 'mind map, connections, network, who holds power', quiz: 'questions, ~test, ~game, ~games, ~play', 'game-ayo': 'ayoayo, ayo olopon, opon ayo, mancala, oware, warri, board game', 'game-states': 'map game, map quiz, guess the state, states quiz', 'game-order': 'order game, history game', 'game-pairs': 'word game, matching game, language game', 'game-letters': 'guess the word, hangman, spelling game', words: 'glossary, dictionary, definitions, word', dictionary: 'translate, translation, translations, translator, vocabulary, words, hausa words, igbo words, yoruba words, learn hausa, learn igbo, learn yoruba, hausa dictionary, igbo dictionary, yoruba dictionary, ~hausa, ~igbo, ~yoruba, ~language', 'dictionary-spoken': 'pidgin, pidgin english, nigerian pidgin, nigerian english, broken english, slang, slangs, nigerian slang, street language', 'dictionary-short': 'abbreviation, abbreviations, acronym, acronyms, initials, letters, full meaning', 'dictionary-count': 'numbers, numerals, counting, count, one to ten, 1 to 10, count to 10',
+    sure: 'how sure, sure, certain, reliable, trust, official record, only Wikipedia, several sources, disputed, marks, source check, true', governed: 'how Nigeria is governed, government and politics, civics, civic education, political system, system of government, structure of government, arms of government, levels of government, who decides, WAEC government, JAMB government, NECO government, ~constitution', elections: 'election, elections, vote, votes, voting, voter, voters, turnout, presidential election, presidential elections, general election, general elections, election results, results, INEC, ballot, polls, 2027 election', coups: 'coup, coups, plot, plots, coups in Nigeria, putsch, overthrow, mutiny, treason, military takeover, military coup, military coups', cases: 'corruption, corrupt, scandal, scandals, corruption cases, fraud, bribe, bribes, bribery, embezzlement, looting, money laundering, EFCC, ICPC, trial, trials', sectors: 'industry, industries, sector, sectors, economy, economic, ~business, GDP, gross domestic product, jobs, manufacturing', cost: 'cost of corruption, what corruption cost, price of corruption, how much was stolen, money lost, stolen money, returned money, recovered loot, classrooms, hospitals, health centres', casenet: 'connections, connected, godfather, godfathers, links between politicians', newspapers: 'newspaper, newspapers, old newspaper, old newspapers, front page, front pages, headline, headlines, newspaper archive, archive, archives, daily times, west african pilot, nigerian tribune, nigerian observer, new nigerian, morning post, weekend concord', critics: 'critic, critics, criticism, opposition, activist, activists', journalists: 'journalist, journalism, press, media, reporter, reporters, newspaper, newspapers, editors',
     compare: 'compare, comparison, versus', notebook: 'notebook, saved, notes, bookmarks', about: 'about, contact, email, mail, ~address, ~write, ~report, mistake, mistakes, error, ~wrong, correction, privacy, data, sources, licence, copyright, who made this',
     'e-1967-1970': 'war, wars', 'galaxy-country': 'country, foreign countries, neighbours, foreign relations', 'galaxy-organization': 'organisation, organisations, party, parties, political party, political parties, union, unions, trade unions, armed groups', 'galaxy-company': 'company, firm, firms, business, businesses, corporations',
     'galaxy-asset-manager': 'asset manager, investors, investment funds', 'galaxy-contract': 'contract, treaty, treaties, deal, deals, agreement, agreements, loan, loans, licences', 'galaxy-weapon': 'weapon, arms, gun, guns, rifle, rifles, aircraft, drone, drones, ship, ships, warship, warships'
@@ -147,7 +147,7 @@
     /* the pages about a whole subject */
     N.sections().filter(x => x[0] !== 'find').forEach(x => { add(x[0], x[1], x[2], x[0] === 'coups' ? 2 : 6, eye(x[0])); shelf[shelf.length - 1].g = x[1][0]; });
     /* the nine subjects; where a section has the same name (the words, the quiz) it stays the first */
-    N.subjects.forEach(x => { add('subject-' + x.i, x.n, 'Subject: ' + (kids ? x.k : x.s), 5, eye('subject-' + x.i)); shelf[shelf.length - 1].g = x.n[0]; });
+    N.subjects.forEach(x => { add('subject-' + x.i, x.n, 'Subject' + (x.wait ? ', coming soon: ' + x.wait[kids ? 1 : 0] : ': ' + (kids ? x.k : x.s)), 5, eye('subject-' + x.i)); shelf[shelf.length - 1].g = x.n[0]; });
     N.cats.forEach((c, i) => { if (EYE['galaxy-' + c.i]) shelf.push({ go: 'galaxy-' + c.i, n: many(c), s: 'In the galaxy: ' + (kids ? c.k : c.s), k: norm(many(c) + ' ' + eye('galaxy-' + c.i)), r: 4, m: N.motif(i) }); });
     N.themes.forEach((t, i) => shelf.push({ go: 'galaxy-' + t.i, n: t.n, s: 'Theme in the galaxy', k: norm(t.n + ' ' + t.w), r: 1, m: N.themeMark(i), night: 1, wide: new Set(norm(t.n + ' ' + t.w).split(' ')) }));
     N.world.states.forEach(s => add('s-' + s.i, s.n + (s.i === 'fct' ? '' : ' State'), s.i === 'fct' ? 'Territory of the capital' : 'State, capital ' + s.c, 1, s.c + ' ' + s.big + (s.i === 'fct' ? ' Federal Capital Territory Abuja' : '')));
@@ -159,8 +159,10 @@
     Object.values(N.world.journ).forEach(l => l.forEach(c => add('j-' + c.i, c.t, 'Journalist, ' + c.o, 3, c.o + ' journalist journalists press')));
     N.world.elec.forEach(e => add('election-' + e.y, 'Election of ' + e.y, e.t + ', ' + N.fmt(e.d), 3, 'presidential election general election vote results ' + e.y + ' ' + e.y + ' election ' + e.c.map(c => c.n).join(' ')));
     N.world.coups.forEach(c => add('coup-' + c.i, c.t, coup(c), 3, 'coup plot attempt ' + c.d.slice(0, 4) + ' ' + N.bare(c.fb)));
+    N.world.npe.forEach(e => add('paper-' + e.i, '“' + e.t + '”', N.paperName(e), 7.6, 'newspaper front page headline ' + e.d.slice(0, 4) + ' ' + (kids ? '' : N.bare(e.s))));
     N.world.cases.forEach(c => { if (!kids || c.k) add('case-' + c.i, c.t, 'Corruption case, ' + c.w + '. ' + N.caseKind(c.y), 5, 'corruption scandal case ' + c.d.slice(0, 4)); });
     N.world.sect.forEach(s => { add('sector-' + s[0], s[2], kids ? 'How people earn their money' : 'Sector: ' + s[3], 2, s[4].replace(/~/g, '')); shelf[shelf.length - 1].wide = new Set((s[2] + ',' + s[4].replace(/~/g, '')).split(',').map(norm).filter(Boolean)); });
+    N.world.rule.forEach(r => { const w = r[4].replace(/~/g, ''); add('rule-' + r[0], r[kids ? 2 : 1], kids ? 'Who decides in Nigeria?' : 'How Nigeria is governed: ' + r[3], 2, w); shelf[shelf.length - 1].wide = new Set((r[1] + ',' + w).split(',').map(norm).filter(Boolean)); });
     N.world.eras.forEach(g => add('e-' + g.i, g.t, 'Period, ' + g.r.replace('-', ' to '), 4));
     N.world.chapters.forEach((c, n) => {
       shelf.push({ go: 'h-' + c.i, n: c.t, s: 'History, chapter ' + (n + 1) + ', ' + c.w, k: norm(c.t), r: 3, g: 'H' });
@@ -304,15 +306,21 @@
       tell(I, e, kids ? c.k : [c.s, c.c, c.q]);
       if (!kids) tell(I, e, 'Against: ' + N.bare(c.fa) + '. ' + (c.y === 'plot' ? 'Accused: ' : 'By: ') + N.bare(c.fb) + '. Deaths: ' + N.bare(c.fd).replace(/\.$/, '') + '. How it ended: ' + N.bare(c.fo), 0.7, true);
     });
+    /* a front page: what it says is always called the word of the paper */
+    W.npe.forEach(function (c) {
+      const e = page(I, 'paper-' + c.i, Object.assign({ n: '“' + c.t + '”', k: 'history', s: N.paperName(c), by: 'newspaper, front page, headline', day: c.d, r: 0.3, seek: 1 }, range(c.d)));
+      tell(I, e, kids ? c.k : ['The front page: ' + c.s, c.a, c.q], 0.7);
+    });
     yield;
     /* a corruption case: the text, the answer, and who is named. What is only alleged is marked so in every line */
     W.cases.forEach(function (c) {
       const e = page(I, 'case-' + c.i, Object.assign({ n: c.t, k: 'government', s: 'Corruption case, ' + c.w + '. ' + N.caseKind(c.y), by: 'corruption, scandal, corruption case, corruption scandal, ' + c.p.map(i => N.byId[i].n).join(', ') + (c.a ? ', ' + c.a : ''), day: c.d.length === 10 ? c.d : '', r: 0.42, seek: 1 }, range(c.d)));
       tell(I, e, kids ? c.k : [c.s, c.c, c.q]);
-      if (!kids) tell(I, e, (c.p.length ? 'Named in the case: ' : '') + c.p.filter(i => !(c.v && c.v[i] === 'said')).map(i => N.byId[i].n + (c.v && c.v[i] ? ' (' + N.caseKind(c.v[i]).toLowerCase() + ')' : '')).join(', ') + (c.p.length ? '. ' : '') + 'Money: ' + c.m.replace(/\.$/, '') + '. Where it stands: ' + N.caseKind(c.y) + '. ' + c.o + '.', 0.7, true);
+      if (!kids) tell(I, e, (c.p.length ? 'Named in the case: ' : '') + c.p.filter(i => !(c.h && c.h[i] === 'said')).map(i => N.byId[i].n + (c.h && c.h[i] ? ' (' + N.caseKind(c.h[i]).toLowerCase() + ')' : '')).join(', ') + (c.p.length ? '. ' : '') + 'Money: ' + c.m.replace(/\.$/, '') + '. Where it stands: ' + N.caseKind(c.y) + '. ' + c.o + '.', 0.7, true);
     });
     yield;
     W.sect.forEach(s => page(I, 'sector-' + s[0], { n: s[2], k: 'economy', s: 'Sector: ' + s[3], by: s[4].replace(/~[^,]+,? ?/g, ''), d: s[3], wide: new Set((s[2] + ',' + s[4].replace(/~/g, '')).split(',').map(norm).filter(Boolean)), r: 0.75 }));
+    W.rule.forEach(r => page(I, 'rule-' + r[0], { n: r[kids ? 2 : 1], k: 'government', s: kids ? 'Who decides in Nigeria?' : 'How Nigeria is governed', by: r[4].replace(/~[^,]+,? ?/g, ''), d: r[3], wide: new Set((r[1] + ',' + r[4].replace(/~/g, '')).split(',').map(norm).filter(Boolean)), r: 0.75 }));
     W.chapters.forEach(function (c, n) {
       const span = c.e.length ? range(c.e[0][0].slice(0, 10), c.e[c.e.length - 1][0].slice(0, 10)) : years(c.w), at = 'chapter ' + (n + 1), e = page(I, 'h-' + c.i, Object.assign({ n: c.t, k: 'history', s: 'History, ' + at + ', ' + c.w, r: 0.72 }, span));
       tell(I, e, kids ? c.kl : c.l);
@@ -326,7 +334,7 @@
       .forEach(x => tell(I, page(I, x[0], { n: x[1], k: 'history', s: 'History', by: x[3], r: 0.35 }), x[2]));
     yield;
     N.sections().filter(x => x[0] !== 'find').forEach(x => tell(I, page(I, x[0], { n: x[1], k: 'pages', s: 'Page of the encyclopedia', by: eye(x[0]), wide: general(x[0], x[1]), r: 0.4 }), x[2]));
-    N.subjects.forEach(x => tell(I, page(I, 'subject-' + x.i, { n: x.n, k: 'pages', s: 'Subject', by: eye('subject-' + x.i), wide: general('subject-' + x.i, x.n), r: 0.4 }), kids ? x.k : x.s));
+    N.subjects.forEach(x => tell(I, page(I, 'subject-' + x.i, { n: x.n, k: 'pages', s: 'Subject', by: eye('subject-' + x.i), wide: general('subject-' + x.i, x.n), r: 0.4 }), (x.wait ? [N.subjectLine(x, kids)] : []).concat(kids ? x.k : x.s)));
     Object.values(W.journ).forEach(l => l.filter(c => !kids || c.k).forEach(function (c) {
       const e = page(I, 'j-' + c.i, Object.assign({ n: c.t, k: 'people', s: 'Journalist, ' + c.o + ', ' + c.w, by: c.o + ', journalist, press', r: 0.5 }, years(c.w)));
       tell(I, e, kids ? c.k : [c.s, c.a, c.c]);
@@ -344,10 +352,19 @@
   const file = (name, get, read) => files.push({ name, get, read });
   file('stories', () => N.extra('stories.json'), (I, D) => D.forEach(s => tell(I, I.at['p-' + s.i], I.kids ? [s.k, s.f] : s.s.concat(s.f), 1)));
   file('elections', () => N.extra('elections.json'), (I, D) => { N.electNow = D; });
+  file('years', () => N.yearBook(), (I, D) => { N.yearsNow = D; });
   file('sectors', () => N.extra('sectors.json'), (I, D) => [{ i: '' }].concat(D.sec).forEach(function (c) {
     if (!c.i) { tell(I, I.at.sectors, I.kids ? D.top.k : D.top.s); if (!I.kids) tell(I, I.at.sectors, 'The largest sectors in 2025: ' + D.top.bar.map(b => b[1] + ' ' + b[3] + '%').join(', ') + '.', 0.7, true); return; }
     const e = I.at['sector-' + c.i]; tell(I, e, I.kids ? c.k : c.s.map(x => x.replace(/^\+/, '')).filter(x => / .* .* /.test(x)).concat(c.c, c.a, c.q || []));
     if (!I.kids) { tell(I, e, c.f.map(f => f[0] + ': ' + f[1]).join('. ') + '.', 0.7, true); if (c.d.length) tell(I, e, c.d.map(d => d[0] + ': ' + d[1]).join('. ') + '.', 0.6, true); }
+  }));
+  file('governed', () => N.ruleBook(), (I, D) => D.top.forEach(function (c) {
+    const e = I.at['rule-' + c.i]; tell(I, e, I.kids ? c.k.concat(c.kp, c.kr) : c.s);
+    if (I.kids) return;
+    tell(I, e, c.p.map(f => f[1] + (/^\d/.test(f[0]) ? ' (Section ' + f[0] + ')' : '')).concat(c.r.map(f => f[0] + ': ' + f[1]), c.a), 0.9);
+    if (c.st) tell(I, e, c.st[0] + ': ' + c.st[1].map((s, i) => i + 1 + '. ' + s[0]).join(', ') + '.', 0.7);
+    c.L.forEach(l => tell(I, e, l[0] + ': ' + l[1].join(', ') + '.', 0.7));
+    tell(I, e, c.t.map(t => t[0] + ': ' + t[1]), 0.8); tell(I, e, c.q.map(q => q[1]), 0.6);
   }));
   file('chapters', () => N.tale(), function* (I, D) {
     const kids = I.kids;

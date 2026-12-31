@@ -43,7 +43,7 @@
   /* ---------- one entry ---------- */
   function entry(c, kids) {
     const S = N.world.coupsrc, fact = (n, v) => (v ? '<div><dt>' + n + '</dt><dd>' + N.rich(v) + '</dd></div>' : '');
-    return '<li id="coup-' + c.i + '" tabindex="-1" data-k="' + c.y + '"><span class="num">' + esc(c.w) + '</span><div><h3>' + esc(c.t) + '</h3><p class="cp-kind">' + mark(c.y) + kindOf(c.y)[kids ? 2 : 3] + '</p>' +
+    return '<li id="coup-' + c.i + '" tabindex="-1" data-k="' + c.y + '"><span class="num">' + esc(c.w) + '</span><div><h3>' + esc(c.t) + '</h3><p class="cp-kind">' + mark(c.y) + kindOf(c.y)[kids ? 2 : 3] + N.sure(c.v, 'event', N.sureNote(c)) + '</p>' +
       '<p>' + N.rich(kids ? c.k : c.s) + '</p>' +
       (kids ? '' : '<dl class="cp-facts">' + fact('Against', c.fa) + fact(c.y === 'plot' ? 'Accused' : 'By', c.fb) + fact('Deaths', c.fd) + fact('How it ended', c.fo) + '</dl>' +
         (c.c ? '<p class="crit-a"><b>' + (c.y === 'plot' ? 'The other side' : 'What was said') + '</b> ' + N.rich(c.c) + '</p>' : '') + (c.q ? '<p class="crit-a"><b>Not certain</b> ' + N.rich(c.q) + '</p>' : '')) +

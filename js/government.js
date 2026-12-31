@@ -7,7 +7,7 @@
   /* ---------- what critics said, and what the government answered (work/txt/critics.txt) ---------- */
   function critics(g, kids, rank) {
     const S = N.world.critsrc, list = (g.c || []).filter(c => !kids || c.k);
-    return list.length ? '<ul class="crit">' + list.map(c => '<li><span class="num">' + esc(c.w) + '</span><div><h' + rank + '>' + esc(c.t) + '</h' + rank + '><p>' + N.rich(kids ? c.k : c.s) + '</p>' + (!kids && c.a ? '<p class="crit-a"><b>What followed</b> ' + N.rich(c.a) + '</p>' : '') +
+    return list.length ? '<ul class="crit">' + list.map(c => '<li><span class="num">' + esc(c.w) + '</span><div><h' + rank + '>' + esc(c.t) + '</h' + rank + '><p class="hs-p">' + N.sure(c.v, 'said', c.vn) + '</p><p>' + N.rich(kids ? c.k : c.s) + '</p>' + (!kids && c.a ? '<p class="crit-a"><b>What followed</b> ' + N.rich(c.a) + '</p>' : '') +
       (kids ? '' : '<p class="soft small">' + (c.x.length > 1 ? 'Sources: ' : 'Source: ') + c.x.map(x => '<a href="' + esc(S[x][1]) + '">' + esc(S[x][0]) + '</a>').join('; ') + '</p>') + '</div></li>').join('') + '</ul>' : '';
   }
   N.pages.critics = function (el) {
@@ -30,7 +30,7 @@
   ];
   N.pages.journalists = function (el, id) {
     const kids = N.kids(), S = N.world.journsrc, J = N.world.journ;
-    const row = c => '<li id="j-' + c.i + '" tabindex="-1"><span class="num">' + esc(c.w[0].toUpperCase() + c.w.slice(1)) + '</span><div><h3>' + N.rich(c.h) + '</h3><p class="soft small">' + esc(c.o) + '</p><p>' + N.rich(kids ? c.k : c.s) + '</p>' +
+    const row = c => '<li id="j-' + c.i + '" tabindex="-1"><span class="num">' + esc(c.w[0].toUpperCase() + c.w.slice(1)) + '</span><div><h3>' + N.rich(c.h) + '</h3><p class="soft small">' + esc(c.o) + '</p><p class="hs-p">' + N.sure(c.v, 'said', c.vn) + '</p><p>' + N.rich(kids ? c.k : c.s) + '</p>' +
       (kids ? '' : (c.a ? '<p class="crit-a"><b>What followed</b> ' + N.rich(c.a) + '</p>' : '') + (c.c ? '<p class="crit-a"><b>The other side</b> ' + N.rich(c.c) + '</p>' : '') +
         '<p class="soft small">' + (c.x.length > 1 ? 'Sources: ' : 'Source: ') + c.x.map(x => '<a href="' + esc(S[x][1]) + '">' + esc(S[x][0]) + '</a>').join('; ') + '</p>') + '</div></li>';
     el.innerHTML = '<div class="wrap page"><p class="crumb"><a href="#governments">Governments</a></p><h1>Journalists and power</h1><p style="max-width:57ch;margin-top:10px">' + (kids ? 'Journalists find out what is going on and tell everybody. Some told people what leaders did wrong. Others spoke for the leaders.' : 'Some journalists spoke against the governments of Nigeria, such as Dele Giwa, who was killed by a parcel bomb. Others spoke for them, and some did first the one and then the other. The list is a choice and not complete. Read also <a href="#critics">what critics said about each government</a>.') + '</p><ul class="chips" style="margin-top:18px">' +

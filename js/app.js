@@ -33,7 +33,9 @@
     ['dictionary', 'Words in Nigerian languages', 'More than two hundred everyday words in Hausa, Igbo, Yoruba, Pidgin and five more languages']
   ];
   N.nav = NAV;
-  const EXTRA = N.navMore = [['dictionary-spoken', 'Nigerian English and Pidgin', 'What wahala, owanbe and “now now” mean, and where they come from'], ['dictionary-short', 'Short names', 'What the letters stand for, from ASUU to WAEC'], ['dictionary-count', 'Count to ten', 'The numbers from one to ten in more than two hundred languages of Nigeria'], ['find', 'Search', 'Look through every article, chapter, tour and ethnic group, or ask a question'], ['elections', 'Elections', 'Every election for the whole country since 1959, with the result of each state on the map'], ['coups', 'Coups and plots', 'Every coup, every attempt that failed and every alleged plot since independence'], ['cases', 'Corruption cases', 'Accusations, trials, sentences and pardons of politicians since 1943'], ['casenet', 'Who is connected to whom', 'How the people in the corruption cases are connected'], ['sectors', 'Industries and sectors', 'What Nigeria lives from: farming, oil, trade, banks, film and 32 more, each with an article'], ['critics', 'What critics said', 'The people who spoke against the sixteen governments, and what happened to them'], ['journalists', 'Journalists and power', 'Dele Giwa and others who spoke against governments, and those who spoke for them'], ['compare', 'Compare two people', 'Put two careers side by side'], ['notebook', 'My notebook', 'The people and notes you saved on this device'], ['about', 'About and sources', 'Where the facts come from, what is still in doubt, and where to report a mistake']];
+  const EXTRA = N.navMore = [['born', 'The year you were born', 'Type a year and see who ruled, what petrol cost and what was in the news'], ['dictionary-spoken', 'Nigerian English and Pidgin', 'What wahala, owanbe and “now now” mean, and where they come from'], ['dictionary-short', 'Short names', 'What the letters stand for, from ASUU to WAEC'], ['dictionary-count', 'Count to ten', 'The numbers from one to ten in more than two hundred languages of Nigeria'], ['find', 'Search', 'Look through every article, chapter, tour and ethnic group, or ask a question'], ['governed', 'How Nigeria is governed', 'The Constitution, the courts, the parties, and federal, state and local power: how it should work beside how it does'], ['elections', 'Elections', 'Every election for the whole country since 1959, with the result of each state on the map'], ['newspapers', 'Old newspapers', 'Front pages since 1948, what they said and what followed, and a finder for thousands of old papers'], ['coups', 'Coups and plots', 'Every coup, every attempt that failed and every alleged plot since independence'], ['cases', 'Corruption cases', 'Accusations, trials, sentences and pardons of politicians since 1943'], ['cost', 'What each case cost', 'The money in the corruption cases, counted in classrooms, health centres, school meals and years of work'], ['casenet', 'Who is connected to whom', 'How the people in the corruption cases are connected'], ['sectors', 'Industries and sectors', 'What Nigeria lives from: farming, oil, trade, banks, film and 32 more, each with an article'], ['critics', 'What critics said', 'The people who spoke against the sixteen governments, and what happened to them'], ['journalists', 'Journalists and power', 'Dele Giwa and others who spoke against governments, and those who spoke for them'], ['compare', 'Compare two people', 'Put two careers side by side'], ['notebook', 'My notebook', 'The people and notes you saved on this device'], ['sure', 'How sure are we?', 'What the marks beside the facts mean, and how many facts rest on Wikipedia alone'], ['about', 'About and sources', 'Where the facts come from, what is still in doubt, and where to report a mistake']];
+
+  EXTRA.push(...N.games.map(g => ['game-' + g[0], g[1], g[2]]));
 
   /* ---------- small tools for the pages ---------- */
   let sayTimer;
@@ -87,10 +89,10 @@
   /* ---------- routes ---------- */
   let leave = null, first = true, here = '';
   const parse = function () {
-    const raw = (location.hash || '#home').slice(1), m = raw.match(/^([psgaoebhjn]|subject|states|day|peoples|languages|atlas|galaxy|star|tour|coup|election|case|casenet|sector|dictionary|word|find)-(.+)$/);
+    const raw = (location.hash || '#home').slice(1), m = raw.match(/^([psgaoebhjn]|subject|states|day|peoples|languages|atlas|galaxy|star|tour|coup|paper|election|case|casenet|sector|rule|dictionary|word|find|born|game)-(.+)$/);
     return m && N.pages[m[1]] ? [m[1], m[2], raw] : N.pages[raw] ? [raw, '', raw] : ['lost', raw, raw];
   };
-  const SECTION = { p: 'people', s: 'states', b: 'borders', g: 'governments', o: 'governments', a: 'assembly', e: 'timeline', h: 'history', n: 'peoples', star: 'galaxy', tour: 'tours', j: 'journalists', coup: 'coups', election: 'elections', case: 'cases', sector: 'sectors', word: 'dictionary' };
+  const SECTION = { p: 'people', s: 'states', b: 'borders', g: 'governments', o: 'governments', a: 'assembly', e: 'timeline', h: 'history', n: 'peoples', star: 'galaxy', tour: 'tours', j: 'journalists', coup: 'coups', paper: 'newspapers', election: 'elections', case: 'cases', sector: 'sectors', rule: 'governed', word: 'dictionary' };
   /* a program that reads the screen aloud says the name of the page when it opens, and the list of open tabs and the history show it */
   const TITLE = document.title;
   const named = function (raw) { const h = $('h1', main); if (h) h.tabIndex = -1; document.title = raw === 'home' || !h ? TITLE : h.textContent.replace(/\s+/g, ' ').trim() + ', +234pedia'; };
@@ -107,7 +109,7 @@
     try { leave = N.pages[page](main, arg) || null; } catch (e) { console.error(e); main.innerHTML = '<div class="wrap page"><h1>This page did not open</h1><p>Something in it broke. <a href="#home">Go to the home page</a>.</p></div>'; }
     N.faces(main); N.voice.page(raw, page, how); N.share.page(raw, page); named(raw);
     N.shutMenus(); N.subjectMark(N.subjectOf(SECTION[page] || page, arg), $('#contents'));
-    $$('.nav a, .sheet a').forEach(a => { const on = a.getAttribute('href') === '#' + (SECTION[page] || (arg && page === 'subject' ? raw : page)) && !a.dataset.ev; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    $$('.nav a, .sheet a').forEach(a => { const on = a.getAttribute('href') === '#' + (SECTION[page] || (arg && page === 'subject' ? raw : page === 'game' ? 'game-' + arg.split('-')[0] : page)) && !a.dataset.ev; if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (back) N.way.settle(how === 'stay'); else { window.scrollTo(0, 0); if (!first) (N.$('h1', main) || main).focus({ preventScroll: true }); }
     first = false; here = raw; N.way.sign();
     /* whoever comes from the results of a search is led to the passage that was found */
@@ -132,7 +134,7 @@
   function frame() {
     N.subjectBar($('.nav'));
     $('#contents').innerHTML = '<div class="top"><h2>Contents</h2><button type="button" class="btn">Close</button></div>' + N.subjectSheet([['home', 'Home', 'Start here']].concat(NAV, EXTRA));
-    $('.ftr').innerHTML = '<div class="wrap"><div><p>+234pedia is an original encyclopedia, made independently. It is not connected with any other encyclopedia or affiliated with the Government of Nigeria.</p><p>Facts come from public lists, mostly on Wikipedia, and each entry says how sure they are. <a href="#about">Read what is still in doubt.</a></p><p class="wrong-say"></p><p>No accounts, no advertising, no trackers. <a href="#about">How your data is handled, and how to ask for a correction.</a></p><p>Version 1.20, 31 December 2026.</p></div><nav class="ft-all" aria-label="Every page">' + N.subjectFoot(NAV.concat(EXTRA)) + '</nav></div>';
+    $('.ftr').innerHTML = '<div class="wrap"><div><p>+234pedia is an original encyclopedia, made independently. It is not connected with any other encyclopedia or affiliated with the Government of Nigeria.</p><p>Facts come from public lists, mostly on Wikipedia, and a mark beside key facts says <a href="#sure">how sure we are</a>. <a href="#about">Read what is still in doubt.</a></p><p class="wrong-say"></p><p>No accounts, no advertising, no trackers. <a href="#about">How your data is handled, and how to ask for a correction.</a></p><p>Version 1.26, 31 December 2026.</p></div><nav class="ft-all" aria-label="Every page">' + N.subjectFoot(NAV.concat(EXTRA)) + '</nav></div>';
     $('.ftr').addEventListener('click', N.subjectPress);
     const c = $('.brand-cloth'); N.weaveLater(c, () => N.paint(c, [{ x: 0, w: 11, kind: 'B', name: 'mark1' }, { x: 11, w: 12, kind: 'C', name: 'mark2' }, { x: 23, w: 11, kind: 'M', name: 'mark3' }], 1));
     $('.menu').addEventListener('click', () => sheet($('#contents').hidden));
@@ -155,13 +157,13 @@
   let popFrom = null;
   function closePop() { if (!pop.hidden) { pop.hidden = true; if (popFrom && popFrom.isConnected) popFrom.focus({ preventScroll: true }); popFrom = null; } }
   document.addEventListener('click', function (e) {
-    const t = e.target.closest('.term');
+    const t = e.target.closest('.term, .hs');
     if (!t) { if (!e.target.closest('#pop')) { popFrom = null; pop.hidden = true; } return; }
-    const w = N.words[t.dataset.word];
+    const mark = t.matches('.hs'), w = mark ? { w: '' } : N.words[t.dataset.word];
     if (!w) return;
     if (popFrom === t) { closePop(); return; }
-    pop.innerHTML = '<b>' + N.esc(w.w) + '</b>' + N.esc(N.bare(N.kids() ? w.k : w.s)) + ' <a href="#words">All words</a>';
-    pop.hidden = false; popFrom = t; N.state.word = w.w;
+    pop.innerHTML = mark ? N.sureSay(t) : '<b>' + N.esc(w.w) + '</b>' + N.esc(N.bare(N.kids() ? w.k : w.s)) + ' <a href="#words">All words</a>';
+    pop.hidden = false; popFrom = t; if (!mark) N.state.word = w.w;
     const r = t.getBoundingClientRect(), wide = pop.offsetWidth;
     pop.style.left = Math.max(16, Math.min(innerWidth - wide - 16, r.left)) + 'px';
     pop.style.top = (scrollY + (r.bottom + pop.offsetHeight + 12 > innerHeight ? r.top - pop.offsetHeight - 8 : r.bottom + 8)) + 'px';

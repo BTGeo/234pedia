@@ -46,11 +46,12 @@
   const got = {};
   /** loads one script, once; the one-file copy carries it inside the page, as text */
   N.script = function (src) {
-    return got[src] || (got[src] = new Promise(function (yes, no) {
+    /* in the one-file copy the scripts stand at the very end, so they are looked for when the whole page has been read */
+    return got[src] || (got[src] = (document.readyState === 'loading' ? new Promise(f => document.addEventListener('DOMContentLoaded', f, { once: true })) : Promise.resolve()).then(() => new Promise(function (yes, no) {
       const s = document.createElement('script'), inside = document.getElementById(src);
       if (inside) { s.textContent = inside.textContent; document.head.append(s); yes(); return; }
       s.src = src; s.onload = () => yes(); s.onerror = () => { delete got[src]; s.remove(); no(new Error('did not load: ' + src)); }; document.head.append(s);
-    }));
+    })));
   };
   const load = id => N.script('js/three.min.js').then(() => N.script('js/walk.js')).then(() => N.script('js/tour-' + id + '.js'));
   const canDraw = function () { try { const g = document.createElement('canvas').getContext('webgl'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } };

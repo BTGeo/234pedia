@@ -16,7 +16,7 @@
   N.caseKind = y => kindOf(y)[3];
   N.casesOf = g => C().filter(c => c.g === g);
   N.casesWith = i => C().filter(c => c.p.includes(i));
-  N.caseLinks = (list, i) => '<ul class="chips cs-chips">' + list.map(c => { const y = (i && c.v && c.v[i]) || c.y; return '<li><a href="#case-' + c.i + '">' + mark(y) + '<span>' + esc(c.t) + ' <span class="soft small num">' + esc(c.d.slice(0, 4)) + ', ' + (y === 'said' ? (N.kids() ? 'told about it' : 'made the accusation or was a witness') : kindOf(y)[N.kids() ? 2 : 1].toLowerCase()) + '</span></span></a></li>'; }).join('') + '</ul>';
+  N.caseLinks = (list, i) => '<ul class="chips cs-chips">' + list.map(c => { const y = (i && c.h && c.h[i]) || c.y; return '<li><a href="#case-' + c.i + '">' + mark(y) + '<span>' + esc(c.t) + ' <span class="soft small num">' + esc(c.d.slice(0, 4)) + ', ' + (y === 'said' ? (N.kids() ? 'told about it' : 'made the accusation or was a witness') : kindOf(y)[N.kids() ? 2 : 1].toLowerCase()) + '</span></span></a></li>'; }).join('') + '</ul>';
   const srcs = x => (x.length > 1 ? 'Sources: ' : 'Source: ') + x.map(n => '<a href="' + esc(N.world.casesrc[n][1]) + '">' + esc(N.world.casesrc[n][0]) + '</a>').join('; ');
 
   /* ---------- who is connected to whom ---------- */
@@ -37,12 +37,43 @@
       (inNet(i) ? '<p class="small" style="margin-top:14px"><a href="#casenet-' + i + '">Who is connected with ' + name + ' in these cases</a></p>' : '');
   };
 
+  /* ---------- what a case comes to, in things people know (work/txt/cases-cost.txt, worked out by work/cost.py) ---------- */
+  /* measure: name, name for Kids, name of the button, the drawing in a box of 24 by 24 */
+  const UNIT = {
+    room: ['classrooms', 'classrooms', 'Classrooms', 'M2 10 12 3 22 10V21H14V15H10V21H2ZM5 12V15H8V12ZM16 12V15H19V12Z'],
+    clinic: ['health centres', 'clinics', 'Health centres', 'M9 2H15V9H22V15H15V22H9V15H2V9H9Z'],
+    meal: ['school meals', 'school meals', 'School meals', 'M2 11H22C22 16 19 19 16 20V22H8V20C5 19 2 16 2 11ZM7 2H9V8H7ZM11 2H13V8H11ZM15 2H17V8H15Z'],
+    pay: ['years of work at the lowest legal wage', 'years of work for the lowest pay', 'Years of work', 'M9 2H15V6H22V20H2V6H9ZM11 4V6H13V4ZM4 11V13H20V11Z'],
+    teach: ['years of a primary school teacher’s pay', 'years of a teacher’s pay', '', 'M2 3H22V16H13L17 22H14.500L12 18 9.500 22H7L11 16H2ZM5 6V13H19V6Z']
+  };
+  const FIRST = ['room', 'clinic', 'meal', 'teach', 'pay'];
+  /* who stands behind the sum: label, label for Kids, the mark, the first words, the first words for Kids, what the label means */
+  const BASIS = {
+    found: ['Found by a court', 'A court said so', 'stands', 'A court found this sum: ', 'A court said it was ', 'A judge gave the sum in a judgment, or it stands in the court papers of a guilty plea.'],
+    mil: ['Found by soldiers', 'Soldiers said so', 'undone', 'A tribunal of soldiers, sitting behind closed doors, found this sum: ', 'A court of soldiers said it was ', 'The tribunals of 1984 and 1985 were made of soldiers and sat in secret. Those they sentenced were let go later.'],
+    panel: ['Reported by an inquiry', 'People who looked into it said so', 'panel', 'An official inquiry gave this sum: ', 'People who looked into it said it was ', 'A commission, a committee of lawmakers or auditors gave the sum. They look for facts and sentence nobody.'],
+    charge: ['Only charged', 'Not decided', 'trial', 'The charge speaks of ', 'The accusers speak of ', 'It is what the accusers say. No valid verdict says that it is true.'],
+    back: ['Taken back', 'Taken back', 'money', 'This much was taken back, or given up: ', 'This much was taken back: ', 'Money or property that a court or an agency took, or that somebody gave up. It does not always say who was guilty.']
+  };
+  const big = n => (n >= 1e9 ? n / 1e9 + ' billion' : n >= 1e6 ? n / 1e6 + ' million' : N.commas(n));
+  const icon = u => '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="' + UNIT[u][3] + '"/></svg>';
+  const measures = z => z.u.slice().sort((a, b) => FIRST.indexOf(a[0]) - FIRST.indexOf(b[0]));
+  const inNaira = z => (z.l && !N.kids() ? ', about N' + (z.l >= 1000 ? Math.round(z.l / 1000) + ' billion' : z.l + ' million') + ' at the official rate of ' + z.y : '');
+  const costSrc = x => x.map(i => '<a href="' + esc(N.world.cost.src[i][1]) + '">' + esc(N.world.cost.src[i][0]) + '</a>').join('; ');
+  const costOf = function (c, kids) {
+    const z = c.z, b = z.b && BASIS[z.b]; if (!b) return '';
+    const l = kids ? measures(z).slice(0, 1) : measures(z), open = z.b === 'charge';
+    if (kids && !l.length) return '';
+    return '<div class="cz"><p class="cz-h"><b>What it comes to</b><span>' + mark(b[2]) + b[kids ? 1 : 0] + '</span></p><p>' + b[kids ? 4 : 3] + esc(z.m) + inNaira(z) + '. ' + (open ? (kids ? 'No judge has said that this is true. If it is, it is as much money as' : 'No verdict that stands says so. If it were proved, it would be as much as') : kids ? 'That is as much money as' : 'That is as much as') + (l.length + (z.o ? 1 : 0) > 1 ? ' any one of these:' : ':') + '</p><ul>' +
+      l.map(q => '<li>' + icon(q[0]) + '<span><b class="num">' + big(q[1]) + '</b> ' + UNIT[q[0]][kids ? 1 : 0] + '</span></li>').join('') + (z.o && !kids ? '<li class="own"><span>' + esc(z.o) + ' <span class="soft small">(' + costSrc(z.x) + ')</span></span></li>' : '') + '</ul>' + (z.s && !kids ? '<p>' + esc(z.s) + '</p>' : '') + '<p class="small"><a href="#cost">' + (kids ? 'More about these numbers' : 'The prices behind it, and all the other cases') + '</a></p></div>';
+  };
+
   /* ---------- the list ---------- */
   function entry(c, kids) {
     const fact = (n, v) => (v ? '<div><dt>' + n + '</dt><dd>' + v + '</dd></div>' : '');
-    return '<li id="case-' + c.i + '" tabindex="-1" data-k="' + c.y + '" data-p=" ' + c.p.join(' ') + ' "><span class="num">' + esc(c.w) + '</span><div><h3>' + esc(c.t) + '</h3><p class="cp-kind">' + mark(c.y) + kindOf(c.y)[kids ? 2 : 1] + '</p>' +
+    return '<li id="case-' + c.i + '" tabindex="-1" data-k="' + c.y + '" data-p=" ' + c.p.join(' ') + ' "><span class="num">' + esc(c.w) + '</span><div><h3>' + esc(c.t) + '</h3><p class="cp-kind">' + mark(c.y) + kindOf(c.y)[kids ? 2 : 1] + N.sure(c.v, 'case', N.sureNote(c)) + '</p>' +
       '<p>' + N.rich(kids ? c.k : c.s) + '</p>' +
-      (kids ? '<p class="small">' + c.p.map(person).join(', ') + '</p>' : '<dl class="cp-facts">' + fact('Named', c.p.map(i => person(i) + (c.v && c.v[i] ? ' <span class="soft">(' + (c.v[i] === 'said' ? 'accuser or witness' : kindOf(c.v[i])[1].toLowerCase()) + ')</span>' : '')).join(', ')) + fact('Money', esc(c.m)) + fact('Where it stands', esc(c.o)) + '</dl>' +
+      (kids ? costOf(c, true) + '<p class="small">' + c.p.map(person).join(', ') + '</p>' : '<dl class="cp-facts">' + fact('Named', c.p.map(i => person(i) + (c.h && c.h[i] ? ' <span class="soft">(' + (c.h[i] === 'said' ? 'accuser or witness' : kindOf(c.h[i])[1].toLowerCase()) + ')</span>' : '')).join(', ')) + fact('Money', esc(c.m)) + fact('Where it stands', esc(c.o)) + fact('What it comes to', c.z.n && esc('Not counted. ' + c.z.n)) + '</dl>' + costOf(c, false) +
         (c.c ? '<p class="crit-a"><b>The other side</b> ' + N.rich(c.c) + '</p>' : '') + (c.q ? '<p class="crit-a"><b>Not certain</b> ' + N.rich(c.q) + '</p>' : '') +
         '<p class="soft small">' + srcs(c.x) + '</p>') + '</div></li>';
   }
@@ -53,7 +84,7 @@
       (kids ? 'Corruption is when people in power use their job to get money or favours for themselves. Here are ' + L.length + ' cases, from 1943 to today. Being accused is not the same as being guilty. Every case tells how it ended.'
         : 'One government after another came to power with the promise to end corruption. Here are ' + L.length + ' cases in which politicians were accused, tried, sentenced, cleared or forgiven, from 1943 to ' + N.today.slice(0, 4) + '. Only ' + n('stands') + ' ended in a conviction that still stands.') + '</p>' +
       (kids ? '' : '<p style="max-width:57ch"><b>An accusation is not a verdict.</b> A case is listed when a court, a panel, a parliament or an agency of the state dealt with it, or when named documents came out. Each one says where it stands and what the accused answer. A government with many cases may have stolen more, or may only have been looked at more closely, so the list ranks nobody.</p>') +
-      '<p><a class="btn" href="#casenet">' + (kids ? 'See who knows whom' : 'See how they are connected') + '</a></p>' +
+      '<p><a class="btn" href="#casenet">' + (kids ? 'See who knows whom' : 'See how they are connected') + '</a> <a class="btn" href="#cost">' + (kids ? 'See what the money could buy' : 'See what each case cost') + '</a></p>' +
       '<h2 class="vh">Choose</h2><div class="chips cp-pick cs-pick" role="group" aria-label="How it ended">' + [['', 'All', 'All']].concat(KINDS).map(k => '<button type="button" data-k="' + k[0] + '">' + (k[0] ? mark(k[0]) : '') + k[kids ? 2 : 1] + ' <span class="soft num" style="margin-left:7px">' + (k[0] ? n(k[0]) : L.length) + '</span></button>').join('') + '</div>' +
       '<div class="cs-by"><label>Person <select class="cs-who"><option value="">Everyone named (' + all.length + ')</option>' + all.map(i => '<option value="' + i + '">' + esc(bare(i)) + '</option>').join('') + '</select></label><label>Go to <select class="cs-gov"><option value="">A government</option>' + govs.map(g => '<option value="' + g.i + '">' + esc(g.t) + ' (' + N.casesOf(g.i).length + ')</option>').join('') + '</select></label><p class="cs-n soft" role="status"></p></div>' +
       govs.map(g => '<section class="cs-g" data-g="' + g.i + '"><h2 tabindex="-1"><a href="#g-' + g.i + '">' + esc(g.t) + '</a> <span class="soft num">' + N.span(g.a, g.b) + '</span></h2><ul class="crit cp-list cs-list">' + N.casesOf(g.i).map(c => entry(c, kids)).join('') + '</ul></section>').join('') +
@@ -74,6 +105,42 @@
     if (row) setTimeout(function () { if (row.isConnected && window.scrollY < 2) { if (row.hidden) show('', ''); row.focus({ preventScroll: true }); row.scrollIntoView({ block: 'start' }); } }, 0);
   };
   N.pages['case'] = N.pages.cases;
+
+  /* ---------- what each case cost: all of them, the money that came back, and the prices ---------- */
+  N.pages.cost = function (el) {
+    const kids = N.kids(), k = kids ? 1 : 0, memo = N.memo, L = C(), T = N.world.cost, on = L.filter(c => c.z.b && (!kids || c.z.u.length)), off = L.filter(c => c.z.n), govs = N.world.govs.filter(g => on.some(c => c.g === g.i)), pick = ['room', 'clinic', 'meal', 'pay'], n = b => on.filter(c => c.z.b === b).length;
+    const why = []; off.forEach(c => { const w = why.find(x => x[0] === c.z.n); if (w) w[1].push(c); else why.push([c.z.n, [c]]); }); why.sort((a, b) => b[1].length - a[1].length);
+    const link = c => '<a href="#case-' + c.i + '">' + esc(c.t) + '</a>';
+    el.innerHTML = '<div class="wrap page"><p class="crumb"><a href="#cases">Corruption cases</a></p><h1>What each case cost</h1><p style="max-width:57ch;margin-top:10px">' +
+      (kids ? 'A billion naira is hard to imagine. A classroom is not. This page shows what the money in ' + on.length + ' corruption cases could have paid for.'
+        : 'A billion is hard to picture. A classroom is not. Here are ' + on.length + ' of the ' + L.length + ' <a href="#cases">corruption cases</a> in classrooms, health centres, school meals and years of work, at the prices of about the same time. The other ' + off.length + ' are not counted, and <a href="#cost" class="cz-to" data-to="cz-off">the reason stands beside each</a>.') + '</p>' +
+      '<p style="max-width:57ch"><b>' + (kids ? 'Not every sum was proved.' : 'A sum in a charge is not a loss that was proved.') + '</b> ' + (kids ? 'The little sign tells you who gave the number. “Not decided” means that no judge has said it is true.' : 'The sign beside each sum says who stands behind it. Where the accused were cleared or the case was dropped, the sum in the charge is not counted. Nothing is added up: some charges overlap, and some of the money came back.') + '</p>' +
+      (kids ? '' : '<dl class="cz-key">' + Object.keys(BASIS).map(b => '<div><dt>' + mark(BASIS[b][2]) + BASIS[b][0] + '</dt><dd>' + BASIS[b][5] + '</dd></div>').join('') + '</dl>') +
+      '<h2 style="margin:34px 0 10px">' + (kids ? 'Case by case' : 'The cases') + '</h2><p class="small soft" id="cz-in">Count in</p><div class="chips cp-pick cs-pick cz-unit" role="group" aria-labelledby="cz-in">' + pick.map(u => '<button type="button" data-u="' + u + '">' + icon(u) + UNIT[u][2] + '</button>').join('') + '</div>' +
+      '<p class="small soft" id="cz-by">Who gave the sum</p><div class="chips cp-pick cs-pick cz-basis" role="group" aria-labelledby="cz-by">' + [''].concat(Object.keys(BASIS)).map(b => '<button type="button" data-b="' + b + '">' + (b ? mark(BASIS[b][2]) + BASIS[b][k] : 'All') + ' <span class="soft num" style="margin-left:7px">' + (b ? n(b) : on.length) + '</span></button>').join('') + '</div><p class="cz-price small" role="status"></p>' +
+      govs.map(g => '<section class="cz-g"><h3><a href="#g-' + g.i + '">' + esc(g.t) + '</a> <span class="soft num small">' + N.span(g.a, g.b) + '</span></h3><ul class="cz-list">' + on.filter(c => c.g === g.i).map(c => '<li data-b="' + c.z.b + '"><div><b>' + link(c) + '</b><span class="small">' + mark(BASIS[c.z.b][2]) + BASIS[c.z.b][k] + ', <span class="num">' + esc(c.z.m) + '</span></span></div><p data-c="' + c.i + '"></p></li>').join('') + '</ul></section>').join('') +
+      '<h2 style="margin:44px 0 6px">' + (kids ? 'Some of it came back' : 'What came back, and what it was for') + '</h2><p style="max-width:57ch">' + (kids ? 'Other countries found some of the money and sent it home. This is what it was meant to pay for.' : 'Courts and governments abroad have sent some of the money home. For these seven payments it is on record what they were meant for. That they were spent on it is not proved here.') + '</p><ul class="cz-back">' +
+      T.back.map(b => '<li><span class="num">' + b.w + '</span><div><b>' + esc(b.m) + '</b> <span class="soft">' + esc(b.f) + '</span><p>' + esc(b.s) + '</p>' + (kids ? '' : '<p class="soft small">' + link(L.find(c => c.i === b.c)) + '. Source: ' + costSrc(b.x) + '</p>') + '</div></li>').join('') + '</ul>' +
+      (kids ? '<p class="small">Grown-ups can switch to Standard to see every price and where it comes from.</p>'
+        : '<h2 style="margin:44px 0 6px">The prices</h2><p style="max-width:57ch">One real price stands for each stretch of years: a contract, a budget line, a pay law. Where two fitted, the later one was mostly taken. Other schools and health centres cost more or less, so every number here is rounded down to two figures and says “about this much”, and no more. Dollars and pounds were changed at the official rate of the year (' + costSrc([T.src.findIndex(s => /exchange rate/.test(s[0]))]) + '). In 1994 that rate had little to do with the street, so nothing was changed with it.</p>' +
+        FIRST.map(u => '<h3 style="margin:20px 0 4px">' + UNIT[u][0][0].toUpperCase() + UNIT[u][0].slice(1) + '</h3><ul class="cz-prices">' + T.p.filter(p => p.u === u).map(p => '<li><span class="num">' + (p.b > 2026 ? 'From ' + p.a : p.a + ' to ' + p.b) + '</span><b class="num">' + esc(p.m) + '</b><p>' + esc(p.s) + '. <span class="soft small">' + costSrc(p.x) + '</span></p></li>').join('') + '</ul>').join('') +
+        '<h2 id="cz-off" tabindex="-1" style="margin:44px 0 6px">Not counted, and why</h2><p style="max-width:57ch">These ' + off.length + ' cases carry no comparison. The same rule holds for everybody, also for those who stand for president in 2027.</p><dl class="cz-why">' + why.map(w => '<div><dt>' + esc(w[0]) + '</dt><dd>' + w[1].map(link).join(', ') + '</dd></div>').join('') + '</dl>') + '</div>';
+    const units = N.$$('.cz-unit button', el), bases = N.$$('.cz-basis button', el), rows = N.$$('.cz-list > li', el);
+    const show = function (u, b) {
+      memo.unit = u; memo.basis = b; let miss = 0;
+      units.forEach(x => x.setAttribute('aria-pressed', x.dataset.u === u)); bases.forEach(x => x.setAttribute('aria-pressed', x.dataset.b === b));
+      rows.forEach(function (r) {
+        const p = N.$('p', r), z = L.find(c => c.i === p.dataset.c).z, q = z.u.find(x => x[0] === u) || (u === 'pay' && z.u.find(x => x[0] === 'teach')), other = !q && measures(z)[0], a = q || other;
+        r.hidden = !!b && r.dataset.b !== b; if (!q && !r.hidden) miss++;
+        p.innerHTML = a ? (z.b === 'charge' ? '<span class="soft small">' + (kids ? 'if it is true' : 'if proved') + '</span> ' : '') + '<b class="num">' + big(a[1]) + '</b> ' + UNIT[a[0]][k] : esc(z.o[0].toUpperCase() + z.o.slice(1)); r.classList.toggle('other', !q);
+      });
+      N.$$('.cz-g', el).forEach(s => { s.hidden = !N.$$('li', s).some(r => !r.hidden); });
+      N.$('.cz-price', el).textContent = miss ? (kids ? 'For ' : 'No price was found for some years, so ') + (kids ? 'some years we have no price. There another thing is shown.' : miss + (miss === 1 ? ' case is' : ' cases are') + ' told in another measure.') : '';
+    };
+    units.forEach(x => x.addEventListener('click', () => show(x.dataset.u, memo.basis))); bases.forEach(x => x.addEventListener('click', () => show(memo.unit, x.dataset.b)));
+    const to = N.$('.cz-to', el); if (to) to.addEventListener('click', function (e) { e.preventDefault(); const h = document.getElementById('cz-off'); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start' }); });
+    show(memo.unit || 'room', memo.basis || '');
+  };
 
   /* ---------- the picture of the connections ---------- */
   N.pages.casenet = function (el, id) {

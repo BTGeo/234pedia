@@ -1,3 +1,39 @@
+/* The pictures in the articles. data/pictures.json holds them: f = the pictures, at = which picture stands on which page and where.
+   To save files, up to three pictures share one file (i), one above the other; x, y, w, h say where in it a picture lies, W how wide the file is. */
+(function () {
+  'use strict';
+  const N = window.Nigeriana, esc = N.esc, pc = n => (n * 100).toFixed(3) + '%';
+  const maker = f => N.photoBy({ a: f.a, f: f.f, l: f.l, u: f.u });
+  /** the picture itself, cut out of the file that it shares with others */
+  const cut = f => '<span class="pic-cut" style="aspect-ratio:' + f.w + '/' + f.h + '"><img src="' + N.photo({ i: f.i }, true) + '" alt="' + esc(f.t) + '" loading="lazy" decoding="async" style="width:' + pc(f.W / f.w) + ';left:-' + pc((f.x || 0) / f.w) + ';top:-' + pc((f.y || 0) / f.h) + '"></span>';
+  const one = f => '<figure class="pic' + (f.h > f.w * 1.05 ? ' tall' : '') + '"' + (f.w < 560 && f.h <= f.w * 1.05 ? ' style="max-width:' + Math.round(f.w * 1.2) + 'px"' : '') + '>' + cut(f) + '<figcaption>' + N.rich(N.kids() ? f.k : f.c) + ' <small>' + (f.z || 'Photo') + ': ' + maker(f) + '</small></figcaption></figure>';
+  const group = l => '<div class="pics' + (l.length > 1 ? ' more' : '') + '">' + l.map(one).join('') + '</div>';
+  /** puts the pictures of a page in their places: under paragraph n of the text, or under event n of a chapter ('e3').
+      Where that place does not exist, as on some Kids pages, the picture goes under the text. */
+  N.pictures = function (box, key) {
+    N.extra('pictures.json').then(function (D) {
+      const list = D.at[key], story = N.$('.story', box);
+      if (!list || !story || !box.isConnected || N.$('.pics', box)) return;
+      const all = Array.from(story.children), to = new Map();
+      list.forEach(function (x) {
+        if (x[2] && N.kids()) return;                              /* a third value: Standard only */
+        const li = String(x[1])[0] === 'e' ? N.$('#hy-' + x[1], box) : null;
+        const spot = li ? N.$('h3', li).parentNode : all[Math.min(+x[1] || 99, all.length) - 1];
+        if (!spot) return;
+        if (!to.has(spot)) to.set(spot, []);
+        to.get(spot).push(D.f[x[0]]);
+      });
+      to.forEach(function (l, spot) {
+        /* under the words of an event, before its notes and sources */
+        const words = spot.parentNode === story ? spot : N.$$(':scope > p:not([class])', spot).pop() || N.$('h3', spot);
+        words.insertAdjacentHTML('afterend', group(l));
+      });
+    }).catch(() => 0);
+  };
+  /** who made each picture, for the page About */
+  N.pictureCredits = D => D.f.map(f => '<li>' + esc(f.t) + ': ' + maker(f) + '</li>').join('');
+})();
+
 /* The page of one person, the comparison of two people, and the notebook. */
 (function () {
   'use strict';
@@ -24,15 +60,14 @@
   N.yearsInOffice = yearsInOffice;
   /** "8 years", or "at least 9 months" when a term has no start or no end date */
   const timeInOffice = p => { const y = yearsInOffice(p); return y ? (p.t.some(t => !t.A || !t.B) ? 'at least ' : '') + N.length(y) : ''; };
-  const SURE = { 2: '', 1: 'One source', 0: 'Sources differ' };
 
   function post(p, t, ax) {
     const a = N.around(t), page = N.officePage(t), who = x => '<a href="#p-' + x.p + '">' + esc(N.byId[x.p].n.replace(/ \(.*\)/, '')) + '</a>';
     const span = N.span(t.a, t.b, true), len = t.A && t.B && !t.d ? N.length(t.B - t.A) : '';
     const meta = [(t.d === 'e' ? 'About ' : '') + span, t.b === 'now' && len ? len + ' so far' : len, t.y && t.y !== 'Military' ? (N.partyNames[t.y] ? '<abbr title="' + esc(N.partyNames[t.y]) + '">' + esc(t.y) + '</abbr>' : esc(t.y)) : ''].filter(Boolean);
     const gov = (t.g || []).map(g => '<a href="#g-' + g + '">' + esc(N.govs[g].t) + '</a>').concat((t.q || []).map(q => '<a href="#a-' + q + '">' + esc(N.asms[q].t) + '</a>'));
-    const flags = [SURE[t.c], N.diedInOffice(p, t) ? 'Died in office' : '', t.k ? esc(t.k[0].toUpperCase() + t.k.slice(1)) : '', t.z ? 'The lists run on after the date of death; the term is ended at the death here' : ''].filter(Boolean);
-    return '<li><b>' + (page ? '<a href="#' + page + '">' + esc(t.l) + '</a>' : esc(t.l)) + '</b><div class="meta">' + meta.map(m => '<span>' + m + '</span>').join('') + '</div>' +
+    const flags = [N.diedInOffice(p, t) ? 'Died in office' : '', t.k ? esc(t.k[0].toUpperCase() + t.k.slice(1)) : '', t.z ? 'The lists run on after the date of death; the term is ended at the death here' : ''].filter(Boolean);
+    return '<li><b>' + (page ? '<a href="#' + page + '">' + esc(t.l) + '</a>' : esc(t.l)) + '</b><div class="meta">' + meta.map(m => '<span>' + m + '</span>').join('') + N.sure(t.v, 'office', t.vn) + '</div>' +
       (ax && (t.A || t.B) ? '<div class="bar" aria-hidden="true"><i class="' + CLS[N.kindOfTerm(t)] + '" style="' + ax.bar(t) + '"></i></div>' : '') +
       (gov.length ? '<div class="meta"><span>' + gov.join(', ') + '</span></div>' : '') +
       (a.before || a.after ? '<div class="chain"><span>' + (a.before ? 'Before: ' + who(a.before) : '') + '</span><span>' + (a.after ? 'After: ' + who(a.after) : '') + '</span></div>' : '') +
@@ -47,8 +82,8 @@
     const party = [...new Set(p.t.flatMap(t => (t.y || '').replace(/ from [A-Z][a-z]+ \d+/, '').split(/, (?:later )?/)).filter(y => y && y !== 'Military'))];
     const age = p.b && !p.d ? N.age(p.b, 'now') : null, atDeath = N.age(p.b, p.d);
     const facts = [
-      ['Born', p.b && N.fmt(p.b) + (age && age < 100 ? ' (age ' + age + ')' : '')], ['Birthplace', p.bp && esc(p.bp)],
-      ['Died', p.d && N.fmt(p.d) + (atDeath ? ' (age ' + atDeath + ')' : '') + (p.dp ? ', ' + esc(p.dp) : '')],
+      ['Born', p.b && N.fmt(p.b) + (age && age < 100 ? ' (age ' + age + ')' : '') + ' ' + N.sureDay(p, 'b')], ['Birthplace', p.bp && esc(p.bp)],
+      ['Died', p.d && N.fmt(p.d) + (atDeath ? ' (age ' + atDeath + ')' : '') + (p.dp ? ', ' + esc(p.dp) : '') + ' ' + N.sureDay(p, 'd')],
       [(p.ed || []).length > 1 ? 'Schools' : 'School', (p.ed || []).map(esc).join('<br>')], ['Work', p.jb && esc(p.jb.join(', '))],
       [party.length > 1 ? 'Parties' : 'Party', party.map(y => (N.partyNames[y] ? esc(N.partyNames[y]) + ' (' + esc(y) + ')' : esc(y))).join('<br>')],
       [states.length > 1 ? 'States' : 'State', states.map(s => '<a href="#s-' + s.i + '">' + esc(s.n) + '</a>').join(', ')],
@@ -74,6 +109,7 @@
     ${town.length ? '<h2>Also born in ' + esc(p.bp) + '</h2>' + N.chips(town.slice(0, 10)) : ''}
     ${N.stoodIn(id, kids)}
     ${N.casesFor(id)}
+    ${N.papersFor(id)}
     ${events.length ? '<h2>In the timeline</h2><ul>' + events.map(e => '<li>' + N.fmt(e.d) + ': <a href="#timeline" data-ev="' + e.d + '">' + esc(e.t) + '</a></li>').join('') + '</ul>' : ''}
     ${N.told.person(id).length ? '<h2>' + (kids ? 'In the story from 1914 to 1970' : 'In the history from 1914 to the Biafran war') + '</h2>' + N.told.chips(N.told.person(id)) : ''}
     ${kids ? '' : '<h2>Sources</h2><ol class="srcs">' + src.map(i => '<li><a href="' + esc(N.sources ? N.sources[i][1] : '') + '" data-src="' + i + '">Source ' + (i + 1) + '</a></li>').join('') + (p.w ? '<li><a href="https://en.wikipedia.org/wiki/' + encodeURIComponent(p.w.replace(/ /g, '_')) + '">Wikipedia: ' + esc(p.w) + '</a> (life facts, with <a href="https://www.wikidata.org/">Wikidata</a>)</li>' : '') + '</ol>'}
@@ -81,7 +117,7 @@
   </div>
   <aside class="side">
     <section><h2>Facts</h2><dl class="facts">${facts.map(f => '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>').join('')}</dl></section>
-    ${kids ? '' : '<section class="sure"><b>' + sure.label + '</b><p>' + esc(sure.line) + '</p>' + sure.notes.map(n => '<p>' + esc(n) + '</p>').join('') + (p.w ? '' : '<p>No Wikipedia page was found for this person, ' + (p.b || p.bp ? 'so the life facts come from the other sources named here.' : 'so the life facts are missing.') + '</p>') + '</section>'}
+    ${kids ? '' : '<section class="sure"><b>' + sure.label + '</b><p>' + esc(sure.line) + '</p>' + sure.notes.map(n => '<p>' + esc(n) + '</p>').join('') + '<p><a href="#sure">What the marks mean</a></p>' + (p.w ? '' : '<p>No Wikipedia page was found for this person, ' + (p.b || p.bp ? 'so the life facts come from the other sources named here.' : 'so the life facts are missing.') + '</p>') + '</section>'}
     ${states.length ? '<section><h2>On the map</h2><div class="map mini"></div></section>' : ''}
     ${kids ? '' : '<section><h2>About this office</h2><p>' + esc(N.explain(h.t)) + '</p></section>'}
     ${p.ph ? '<section class="small soft photo-by"></section>' : ''}
